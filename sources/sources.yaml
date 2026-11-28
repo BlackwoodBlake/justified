@@ -4108,3 +4108,14 @@
   read: 2026-11-26
   author: null
   platform: null
+
+- id: material-chips-accessibility
+  system: material
+  role: judge
+  title: "Chips: accessibility"
+  url: https://m3.material.io/components/chips/accessibility
+  version: "M3"
+  page_updated: null
+  read: 2026-11-28
+  author: null
+  platform: null

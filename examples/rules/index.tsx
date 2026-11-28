@@ -59,6 +59,7 @@ import { KBD002 } from "./KBD-002";
 import { KBD003 } from "./KBD-003";
 import { KBD003a } from "./KBD-003a";
 import { KBD003b } from "./KBD-003b";
+import { KBD004 } from "./KBD-004";
 import { LAY001 } from "./LAY-001";
 import { LAY002 } from "./LAY-002";
 import { LAY003a } from "./LAY-003a";
@@ -169,6 +170,7 @@ export const ruleExamples: RuleExamples[] = [
   KBD003,
   KBD003a,
   KBD003b,
+  KBD004,
   LAY001,
   LAY002,
   LAY003a,

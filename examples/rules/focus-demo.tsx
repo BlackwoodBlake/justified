@@ -27,7 +27,7 @@ import { nameOf } from "./readout";
 
 /** What has focus, in plain words. */
 export function describeFocus(el: Element | null): string {
-  if (!el || el === document.body || el === document.documentElement) return "nothing (the start of the page)";
+  if (!el || el === document.body || el === document.documentElement) return "nothing (the page body)";
   let name = "";
   if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)
     name = el.labels?.[0]?.textContent ?? "";
@@ -86,6 +86,12 @@ export function useFocusReadout(root: RefObject<HTMLElement | null>) {
     text,
     read,
     start: () => setOn(true),
+    /** Focus has just entered the scene: remember that, so a removal that follows is reported even when it comes at once. */
+    enter: () => {
+      setOn(true);
+      inside.current = true;
+      read(0);
+    },
     reset: () => {
       clearTimeout(timer.current);
       inside.current = false;
