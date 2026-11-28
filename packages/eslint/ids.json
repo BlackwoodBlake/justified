@@ -241,7 +241,7 @@
     "title": "Make destructive actions reversible, and offer Undo instead of asking first",
     "level": "rule",
     "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "status": "decided"
   },
   {
@@ -483,7 +483,7 @@
     "title": "Receiving focus never sends a form, opens a page, a window or a dialog that takes focus, or moves focus on",
     "level": "rule",
     "verdict": "Requirement",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "status": "proposed",
     "wcag": [
       {
@@ -646,6 +646,15 @@
     "title": "Build a shortcut on a modifier key by default",
     "level": "rule",
     "verdict": "Unanimous (2 of 2)",
+    "version": "1.0.0",
+    "status": "proposed"
+  },
+  {
+    "id": "KBD-004",
+    "short": "Focus after removal",
+    "title": "Move focus to a nearby element when the one that has it is removed or hidden",
+    "level": "guideline",
+    "verdict": "Insufficient evidence (1 of 3 judges spoke)",
     "version": "1.0.0",
     "status": "proposed"
   },
