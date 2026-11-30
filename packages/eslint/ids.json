@@ -216,15 +216,9 @@
     "short": "Focus in and back",
     "title": "Move focus into a modal dialog when it opens and back to its opener when it closes",
     "level": "rule",
-    "verdict": "Requirement",
-    "version": "1.0.1",
-    "status": "proposed",
-    "wcag": [
-      {
-        "criterion": "2.4.3",
-        "name": "Focus Order"
-      }
-    ]
+    "verdict": "Unanimous (2 of 2)",
+    "version": "2.0.0",
+    "status": "decided"
   },
   {
     "id": "DLG-007",
@@ -474,8 +468,8 @@
     "title": "Let a control that holds a choice only record it, and put actions on buttons and links, even with a notice",
     "level": "rule",
     "verdict": "Majority (2 of 3)",
-    "version": "1.0.1",
-    "status": "proposed"
+    "version": "1.0.2",
+    "status": "decided"
   },
   {
     "id": "FRM-013",
