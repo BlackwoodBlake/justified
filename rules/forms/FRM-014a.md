@@ -3,7 +3,7 @@ id: FRM-014a
 title: Give a text field that takes only digits the digit keypad with inputmode
 short: Digit keypad
 area: forms
-status: proposed
+status: decided
 version: "1.0.1"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }

@@ -3,7 +3,7 @@ id: VIS-008a
 title: Set every state a control shows in code on the control, and change it whenever the look changes
 short: State in code
 area: visual
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: requirement
 judges: { spoken: 2, agreeing: 2 }

@@ -3,7 +3,7 @@ id: FRM-004d
 title: Keep what people enter when they leave a page form with a multi-line field, several steps or five or more controls, and show it is kept
 short: Keep work on leaving
 area: forms
-status: proposed
+status: decided
 version: "1.0.2"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }

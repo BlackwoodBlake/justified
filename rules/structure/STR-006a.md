@@ -3,7 +3,7 @@ id: STR-006a
 title: Mark text in another language than the text around it with its own lang attribute
 short: Language of parts
 area: structure
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: requirement
 judges: { spoken: 0, agreeing: 0 }

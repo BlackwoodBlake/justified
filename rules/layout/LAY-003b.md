@@ -3,7 +3,7 @@ id: LAY-003b
 title: "Keep all text and functions intact at WCAG's text spacing: line height 1.5, paragraphs 2, letters 0.12, words 0.16"
 short: Text spacing
 area: layout
-status: proposed
+status: decided
 version: "1.0.1"
 verdict: requirement
 judges: { spoken: 1, agreeing: 1 }

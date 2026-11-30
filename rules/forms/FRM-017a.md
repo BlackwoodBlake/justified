@@ -3,7 +3,7 @@ id: FRM-017a
 title: Accept the spaces and separators people write in a number or code, and remove them before checking
 short: Separators accepted
 area: forms
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: insufficient-evidence
 judges: { spoken: 0, agreeing: 0 }

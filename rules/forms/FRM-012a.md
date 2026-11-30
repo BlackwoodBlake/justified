@@ -3,7 +3,7 @@ id: FRM-012a
 title: Changing a value does not send a form, open a page or move focus unless people were told first
 short: No context change on input
 area: forms
-status: proposed
+status: decided
 version: "1.0.2"
 verdict: requirement
 judges: { spoken: 0, agreeing: 0 }

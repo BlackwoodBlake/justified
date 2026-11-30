@@ -3,7 +3,7 @@ id: VIS-003a
 title: Never let colour be the only sign of what something means or which state it is in
 short: Not by colour alone
 area: visual
-status: proposed
+status: decided
 version: "1.0.1"
 verdict: requirement
 judges: { spoken: 2, agreeing: 2 }

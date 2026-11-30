@@ -3,7 +3,7 @@ id: LAY-003a
 title: Let text grow to 200 percent without losing content or function
 short: Resize text to 200%
 area: layout
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: requirement
 judges: { spoken: 2, agreeing: 2 }

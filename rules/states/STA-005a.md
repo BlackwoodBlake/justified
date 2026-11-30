@@ -3,7 +3,7 @@ id: STA-005a
 title: Show that a sent action is under way until the reply comes
 short: Show it is sending
 area: states
-status: proposed
+status: decided
 version: "1.1.1"
 verdict: unanimous
 judges: { spoken: 3, agreeing: 3 }

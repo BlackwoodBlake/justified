@@ -3,7 +3,7 @@ id: STR-002a
 title: Mark text that heads a part of the view as a heading in code
 short: Headings in code
 area: structure
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: requirement
 judges: { spoken: 3, agreeing: 3 }

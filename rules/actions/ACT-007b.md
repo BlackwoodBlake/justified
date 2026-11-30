@@ -3,7 +3,7 @@ id: ACT-007b
 title: Tell assistive technology what each step of a keyboard move did
 short: Announce keyboard moves
 area: actions
-status: proposed
+status: decided
 version: "1.0.1"
 verdict: insufficient-evidence
 judges: { spoken: 0, agreeing: 0 }

@@ -3,7 +3,7 @@ id: ACT-009b
 title: Build a control that acts where the person is as a button, also when it looks like a link
 short: Buttons to act
 area: actions
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }
