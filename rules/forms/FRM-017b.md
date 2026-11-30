@@ -3,7 +3,7 @@ id: FRM-017b
 title: State a free-text field's length limit and show how much is used
 short: Length limit shown
 area: forms
-status: proposed
+status: decided
 version: "1.0.1"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }

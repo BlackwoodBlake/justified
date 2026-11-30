@@ -3,7 +3,7 @@ id: STA-002b
 title: Never say a space is empty while its content is still loading
 short: Loading is not empty
 area: states
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }

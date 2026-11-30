@@ -3,7 +3,7 @@ id: VIS-008b
 title: Keep a selected or on state visible while the item is hovered, focused or pressed
 short: Selected look kept
 area: visual
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: unanimous
 judges: { spoken: 3, agreeing: 3 }

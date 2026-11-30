@@ -3,7 +3,7 @@ id: ACT-009a
 title: Build a control that only takes people somewhere as a link, also when it looks like a button
 short: Links to go somewhere
 area: actions
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }

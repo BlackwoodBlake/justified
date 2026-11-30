@@ -3,7 +3,7 @@ id: FRM-004b
 title: Ask before a dialog or sheet that does not fill the screen throws away unsaved changes, and only when something would be lost
 short: Unsaved changes, small dialog
 area: forms
-status: proposed
+status: decided
 version: "1.0.2"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }

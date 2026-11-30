@@ -3,7 +3,7 @@ id: NAV-002a
 title: When a menu shows the current page, say so in the code on that item
 short: Current page in code
 area: navigation
-status: proposed
+status: decided
 version: "1.0.1"
 verdict: requirement
 judges: { spoken: 1, agreeing: 1 }

@@ -3,7 +3,7 @@ id: FRM-017c
 title: Say in words when a free-text limit is reached, and never cut text in silence
 short: Limit reached in words
 area: forms
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }

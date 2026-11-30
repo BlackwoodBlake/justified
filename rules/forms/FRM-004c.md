@@ -3,7 +3,7 @@ id: FRM-004c
 title: Ask before leaving a page throws away unsaved changes, and only when something would be lost
 short: Unsaved changes, page
 area: forms
-status: proposed
+status: decided
 version: "1.0.1"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }

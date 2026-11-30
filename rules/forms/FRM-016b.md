@@ -3,7 +3,7 @@ id: FRM-016b
 title: Let a click on a switch's text turn it on or off, as a click on the switch does
 short: Clickable switch text
 area: forms
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }

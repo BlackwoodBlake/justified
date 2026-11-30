@@ -3,7 +3,7 @@ id: KBD-003b
 title: Build a shortcut on a modifier key by default
 short: Modifier by default
 area: keyboard
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }

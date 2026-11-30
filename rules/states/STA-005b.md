@@ -3,7 +3,7 @@ id: STA-005b
 title: While an action is being sent, a second press does not send it again
 short: No double send
 area: states
-status: proposed
+status: decided
 version: "1.0.3"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }

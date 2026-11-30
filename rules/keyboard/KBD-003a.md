@@ -3,7 +3,7 @@ id: KBD-003a
 title: Show every shortcut the product adds, beside its command or in one list
 short: Findable shortcuts
 area: keyboard
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }

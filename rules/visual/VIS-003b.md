@@ -3,7 +3,7 @@ id: VIS-003b
 title: Make a link in running text stand out from the words around it by more than colour
 short: Links in text
 area: visual
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: requirement
 judges: { spoken: 2, agreeing: 2 }

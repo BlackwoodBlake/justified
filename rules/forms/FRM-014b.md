@@ -3,7 +3,7 @@ id: FRM-014b
 title: Put a string of digits that is not a quantity in a text input, never a number input
 short: Digit strings as text
 area: forms
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }

@@ -3,7 +3,7 @@ id: NAV-002b
 title: Mark the current page in a repeated menu with a cue that is not colour alone
 short: Current page visible
 area: navigation
-status: proposed
+status: decided
 version: "1.0.1"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }

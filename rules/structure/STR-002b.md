@@ -3,7 +3,7 @@ id: STR-002b
 title: Word each heading so it says what the part below it holds
 short: Headings that describe
 area: structure
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: requirement
 judges: { spoken: 2, agreeing: 2 }

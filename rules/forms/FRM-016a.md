@@ -3,7 +3,7 @@ id: FRM-016a
 title: Let a click on a checkbox's or radio button's text change it, as a click on the box does
 short: Clickable option text
 area: forms
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }

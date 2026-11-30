@@ -3,7 +3,7 @@ id: ACT-007a
 title: Offer a way without dragging for everything people can drag
 short: No drag needed
 area: actions
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: requirement
 judges: { spoken: 3, agreeing: 3 }

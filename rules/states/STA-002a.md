@@ -3,7 +3,7 @@ id: STA-002a
 title: Say what will appear in a space that holds nothing yet, and offer the first step
 short: Nothing here yet
 area: states
-status: proposed
+status: decided
 version: "1.0.0"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }
