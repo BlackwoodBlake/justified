@@ -16,7 +16,7 @@ const SITE = "https://blackwoodblake.com/design-system";
 /** The rules the helpers check, as the site shows them. */
 export const RULES = {
   "DLG-001": { level: "rule", verdict: "Unanimous (3 of 3)" },
-  "DLG-006": { level: "rule", verdict: "Requirement" },
+  "DLG-006": { level: "rule", verdict: "Unanimous (2 of 2)" },
   "DLG-007": { level: "rule", verdict: "Unanimous (2 of 2)" },
   "FBK-004": { level: "rule", verdict: "Requirement" },
   "FRM-012a": { level: "rule", verdict: "Requirement" },

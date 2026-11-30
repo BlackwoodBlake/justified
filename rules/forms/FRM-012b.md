@@ -3,8 +3,8 @@ id: FRM-012b
 title: Let a control that holds a choice only record it, and put actions on buttons and links, even with a notice
 short: Choices are not actions
 area: forms
-status: proposed
-version: "1.0.1"
+status: decided
+version: "1.0.2"
 verdict: majority
 judges: { spoken: 3, agreeing: 2 }
 law:
@@ -29,6 +29,9 @@ how_to_check:
   - 'A value change on such a control that calls `form.handleSubmit()`, `requestSubmit()` or runs a command such as export. A switch that applies and saves its own setting in place is fine.'
   - 'A `ToggleGroup` or filter chip group with an item that runs a command or opens another page, such as "Export tasks" or "Add a task".'
 changelog:
+  - version: "1.0.2"
+    date: 2026-11-30
+    note: Marks the advice on a switch in a form that is saved as our own, outside what the rule asks.
   - version: "1.0.1"
     date: 2026-11-26
     note: Refers to ACT-009a and ACT-009b for whether to build a link or a button.
@@ -54,7 +57,7 @@ A notice is easy to miss, and for a radio group it does not help the keyboard at
 - The select *Rows per page* over the task table changes the table in place, and "Showing 50 tasks" is announced as FBK-004 asks. If a new page has to load from the server, put a *Show rows* button next to the select, or use a menu of links instead of the select.
 - A plan picker is a `RadioGroup` with *Starter*, *Team* and *Business*. Choosing one only records it. The button *Continue to payment* after the group sends the choice, as ACT-004 and ACT-005 describe for the submit button.
 - The checkbox *I accept the terms* only records the answer. *Create account* sends the form.
-- In a settings form that is saved with *Save settings*, use checkboxes such as *Email me a weekly summary*. A switch tells people its setting applies at once; where a press on *Save settings* is still needed, it misleads. Or drop the button and let each switch apply and confirm in place.
+- In a settings form that is saved with *Save settings*, use checkboxes such as *Email me a weekly summary*. A switch tells people its setting applies at once; where a press on *Save settings* is still needed, it misleads. Or drop the button and let each switch apply and confirm in place. This point is our own advice and goes beyond the rule: the rule lets a switch record a value, and does not ask that it applies at once.
 - When turning something on needs more steps, such as choosing a card for automatic payments, use a button whose label starts with a verb, as ACT-001a asks: *Set up automatic payments* opens the dialog. Do not hide that dialog behind a switch.
 - A `ToggleGroup` with `type="single"` switches the task view between *List* and *Board* in place. *Export tasks* is a separate button beside it, not a segment of the group.
 - Filter chips such as *Assigned to me* and *Overdue* narrow the task list in place. A chip that runs something, such as *Add a task*, is a button and sits apart from the filter group.
@@ -67,7 +70,7 @@ A notice is easy to miss, and for a radio group it does not help the keyboard at
 - In an onboarding flow, move on to the next step as soon as *2 to 10 people* is chosen in the radio group *Team size*. Moving to another step is a button's job: put *Next* after the group.
 - Use a `RadioGroup` whose `onValueChange` opens checkout. Radix checks a radio when an arrow key reaches it, so every arrow press would fire it.
 - Give a `Checkbox` an `onCheckedChange` that calls `form.handleSubmit()`.
-- Put a `Switch` in a form that only takes effect after *Save settings* is pressed.
+- Put a `Switch` in a form that only takes effect after *Save settings* is pressed. This is our own advice; see Do.
 - Mix segments that show a selection with a segment that runs a command in one `ToggleGroup`.
 - Let a filter chip open another page.
 

@@ -45,7 +45,7 @@ test("the new customer dialog", async ({ page }) => {
 A helper throws a `JustifiedFinding` when the page may break its rule, so the test fails with the finding as its message:
 
 ```text
-May break DLG-006 (rule, Requirement): after the dialog closed, focus was on nothing (the page itself), not on button "New customer", which opened it. Return focus to the control that opened the dialog. https://blackwoodblake.com/design-system/patterns/dlg-006/
+May break DLG-006 (rule, Unanimous (2 of 2)): after the dialog closed, focus was on nothing (the page itself), not on button "New customer", which opened it. Return focus to the control that opened the dialog. https://blackwoodblake.com/design-system/patterns/dlg-006/
 ```
 
 A `JustifiedUsageError` means the helper could not check, such as a dialog that never opened. It is not a finding.
