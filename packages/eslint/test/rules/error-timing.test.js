@@ -9,6 +9,35 @@ run("error-timing", rule, {
     `${rhf}const f = () => useForm({ defaultValues: { postcode: "" } });`,
     `${rhf}const f = () => useForm({ mode: "onSubmit", reValidateMode: "onChange" });`,
     `${rhf}const f = () => useForm();`,
+    // The full recipe: default mode, a check on blur when changed, a recheck on change when an
+    // error shows, and reValidateMode "onSubmit" so no new error appears while typing after a send.
+    `${rhf}
+export function Address() {
+  const { register, trigger, getFieldState, formState } = useForm({ reValidateMode: "onSubmit" });
+  const field = (name) => {
+    const r = register(name);
+    return {
+      ...r,
+      onBlur: async (e) => { await r.onBlur(e); if (getFieldState(name, formState).isDirty) trigger(name); },
+      onChange: async (e) => { await r.onChange(e); if (getFieldState(name, formState).error) trigger(name); },
+    };
+  };
+  return <Input autoComplete="postal-code" {...field("postcode")} />;
+}`,
+    // The same with a shadcn FormField, rechecking in the JSX onChange.
+    `${rhf}
+export function Address() {
+  const form = useForm({ reValidateMode: "onBlur" });
+  return (
+    <FormField control={form.control} name="postcode" render={({ field, fieldState }) => (
+      <Input
+        {...field}
+        onBlur={() => { field.onBlur(); if (fieldState.isDirty) form.trigger("postcode"); }}
+        onChange={(e) => { field.onChange(e); if (fieldState.error) form.trigger("postcode"); }}
+      />
+    )} />
+  );
+}`,
     // Options from a variable cannot be read for certain.
     `${rhf}const options = { mode: "onChange" } as const; const f = () => useForm(options);`,
     // A computed mode.
@@ -314,6 +343,39 @@ export function SignUp() {
           ],
         },
       ],
+    },
+    {
+      // trigger() on blur only: a fixed error still waits for the next send.
+      code: `${rhf}
+export function Address() {
+  const { register, trigger } = useForm({ reValidateMode: "onSubmit" });
+  return <Input {...register("postcode")} onBlur={() => trigger("postcode")} />;
+}`,
+      errors: [
+        {
+          messageId: "revalidate",
+          data: { mode: "onSubmit" },
+          suggestions: [
+            {
+              messageId: "suggestRemoveRevalidate",
+              output: `${rhf}
+export function Address() {
+  const { register, trigger } = useForm({  });
+  return <Input {...register("postcode")} onBlur={() => trigger("postcode")} />;
+}`,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // A recheck on change does not undo onTouched's check of a field only tabbed past.
+      code: `${rhf}
+export function Address() {
+  const { register, trigger, getFieldState } = useForm({ mode: "onTouched" });
+  return <Input {...register("postcode")} onChange={() => { if (getFieldState("postcode").error) trigger("postcode"); }} />;
+}`,
+      errors: [{ messageId: "onTouched" }],
     },
     {
       // The shadcn form example with an eager mode.
