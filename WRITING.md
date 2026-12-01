@@ -87,6 +87,14 @@ Templates for each file are in `templates/`.
     what its part holds.
   - `manual`: it takes a person or assistive technology, such as how a
     screen reader reads the page.
+- **Core.** `core: true` marks one of the short list of rules shown
+  first, on the website and in the agent files. The core holds the rules
+  coding agents break most often, judged from test runs and from what
+  the linter finds in real code, so its rules earn their place by
+  evidence, not by importance. Only a decided rule can be core, never a
+  guideline, and `npm run check` stops more than 20. Marking or
+  unmarking a rule changes no version, because what the rule asks stays
+  the same.
 - **Review report.** Approved, or a list of changes, after the checks
   under *Check before merging*.
 

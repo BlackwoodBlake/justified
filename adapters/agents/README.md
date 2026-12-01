@@ -18,7 +18,7 @@ The package holds files only, no code.
 | `dist/AGENTS-full.md` | An agent that cannot open links: every rule in full, in one file |
 | `dist/rules/<id>.md` | One full rule per file: Why, Do, Don't and Exceptions |
 
-The skill's `SKILL.md` has one line per rule: its id, short name and the rule in brief. Before the agent writes or reviews code that a line covers, it opens the full rule in `rules/<id>.md`. `AGENTS.md` gives every rule as one full sentence.
+The skill's `SKILL.md` has one line per rule: its id, short name and the rule in brief. Before the agent writes or reviews code that a line covers, it opens the full rule in `rules/<id>.md`. `AGENTS.md` gives every rule as one full sentence. Both files start with the core: the short list of rules coding agents broke most often in our tests, which the agent reads first.
 
 ## Use
 

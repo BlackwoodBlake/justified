@@ -39,3 +39,24 @@ describe("agent files read justified.json", { skip: !built && "run npm run build
     }
   });
 });
+
+describe("agent files start with the core", { skip: !built && "run npm run build first" }, () => {
+  const rulesJson = join(import.meta.dirname, "..", "..", "packages", "patterns", "dist", "rules.json");
+  const core = existsSync(rulesJson)
+    ? (JSON.parse(readFileSync(rulesJson, "utf8")) as { id: string; core?: boolean }[]).filter((r) => r.core).map((r) => r.id)
+    : [];
+  for (const f of ["skills/justified/SKILL.md", "AGENTS.md", "AGENTS-full.md"]) {
+    it(`${f} lists every core rule before the first rule list`, () => {
+      const t = read(f);
+      const at = t.indexOf("## Start with the core");
+      assert.ok(at > 0, "core section missing");
+      const firstList = Math.min(
+        ...["## Forms", "## Rules that WCAG 2.2 AA requires"].map((h) => t.indexOf(h)).filter((i) => i >= 0),
+      );
+      assert.ok(at < firstList, "core section comes after a rule list");
+      const section = t.slice(at, firstList);
+      assert.ok(core.length > 0, "no rule is marked core");
+      for (const id of core) assert.ok(section.includes(`**${id}**`), `${id} missing from the core`);
+    });
+  }
+});

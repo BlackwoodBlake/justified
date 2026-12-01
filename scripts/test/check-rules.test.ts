@@ -193,6 +193,21 @@ describe("check-rules", () => {
       expectProblem({ rules: { "actions/ACT-001.md": ruleText({ extra: "severity: high\n" }) } }, /unknown frontmatter key "severity"/);
     });
 
+    it("accepts core: true on a decided rule", () => {
+      const text = ruleText({ extra: "core: true\n" }).replace("status: proposed", "status: decided");
+      const r = run({ rules: { "actions/ACT-001.md": text } });
+      assert.equal(r.status, 0, r.out);
+    });
+
+    it("rejects core on a proposed rule", () => {
+      expectProblem({ rules: { "actions/ACT-001.md": ruleText({ extra: "core: true\n" }) } }, /a core rule must be decided or stable/);
+    });
+
+    it("rejects core with any value but true", () => {
+      const text = ruleText({ extra: "core: false\n" }).replace("status: proposed", "status: decided");
+      expectProblem({ rules: { "actions/ACT-001.md": text } }, /core must be true, or left out/);
+    });
+
     it("rejects a body with only the rule section", () => {
       const body = "## Rule\n\nStart the label of an action button with a verb.\n";
       expectProblem({ rules: { "actions/ACT-001.md": ruleText({ body }) } }, /"## Why" section is missing or empty/);

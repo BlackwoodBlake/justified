@@ -4,6 +4,7 @@ title: Give every button an accessible name that says what it does and contains 
 short: Button names
 area: actions
 status: decided
+core: true
 version: "1.0.1"
 verdict: requirement
 judges: { spoken: 1, agreeing: 1 }
