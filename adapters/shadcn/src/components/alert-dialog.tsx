@@ -21,7 +21,7 @@ import { Button, type ButtonProps } from "./button";
  *     DLG-003). Always include it.
  *   - Name the action with a verb that says what it does, such as
  *     "Delete project", never "OK" or "Yes" (DLG-003). For a destructive
- *     action, give it variant="destructive" (DLG-005).
+ *     action, give it variant="destructive" (DLG-004).
  *   - The footer keeps the order of the code: Cancel first, the action last
  *     (ACT-003a). Stacked on a narrow screen, the order stays (LAY-002).
  *   - data-autofocus on another element moves the first focus there. Only for

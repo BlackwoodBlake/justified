@@ -12,12 +12,10 @@ import { ACT007b } from "./ACT-007b";
 import { ACT008 } from "./ACT-008";
 import { ACT009 } from "./ACT-009";
 import { ACT009a } from "./ACT-009a";
-import { ACT009b } from "./ACT-009b";
 import { DLG001 } from "./DLG-001";
 import { DLG002 } from "./DLG-002";
 import { DLG003 } from "./DLG-003";
 import { DLG004 } from "./DLG-004";
-import { DLG005 } from "./DLG-005";
 import { DLG006 } from "./DLG-006";
 import { DLG007 } from "./DLG-007";
 import { DST001a } from "./DST-001a";
@@ -51,14 +49,11 @@ import { FRM015 } from "./FRM-015";
 import { FRM016a } from "./FRM-016a";
 import { FRM016b } from "./FRM-016b";
 import { FRM017 } from "./FRM-017";
-import { FRM017a } from "./FRM-017a";
 import { FRM017b } from "./FRM-017b";
-import { FRM017c } from "./FRM-017c";
 import { KBD001 } from "./KBD-001";
 import { KBD002 } from "./KBD-002";
 import { KBD003 } from "./KBD-003";
 import { KBD003a } from "./KBD-003a";
-import { KBD003b } from "./KBD-003b";
 import { KBD004 } from "./KBD-004";
 import { LAY001 } from "./LAY-001";
 import { LAY002 } from "./LAY-002";
@@ -70,7 +65,6 @@ import { NAV003 } from "./NAV-003";
 import { NAV004 } from "./NAV-004";
 import { STA001 } from "./STA-001";
 import { STA002a } from "./STA-002a";
-import { STA002b } from "./STA-002b";
 import { STA003 } from "./STA-003";
 import { STA004 } from "./STA-004";
 import { STA005a } from "./STA-005a";
@@ -94,7 +88,6 @@ import { TXT003 } from "./TXT-003";
 import { VIS001 } from "./VIS-001";
 import { VIS002 } from "./VIS-002";
 import { VIS003a } from "./VIS-003a";
-import { VIS003b } from "./VIS-003b";
 import { VIS004 } from "./VIS-004";
 import { VIS005 } from "./VIS-005";
 import { VIS006 } from "./VIS-006";
@@ -124,12 +117,10 @@ export const ruleExamples: RuleExamples[] = [
   ACT008,
   ACT009,
   ACT009a,
-  ACT009b,
   DLG001,
   DLG002,
   DLG003,
   DLG004,
-  DLG005,
   DLG006,
   DLG007,
   DST001a,
@@ -162,14 +153,11 @@ export const ruleExamples: RuleExamples[] = [
   FRM016a,
   FRM016b,
   FRM017,
-  FRM017a,
   FRM017b,
-  FRM017c,
   KBD001,
   KBD002,
   KBD003,
   KBD003a,
-  KBD003b,
   KBD004,
   LAY001,
   LAY002,
@@ -181,7 +169,6 @@ export const ruleExamples: RuleExamples[] = [
   NAV004,
   STA001,
   STA002a,
-  STA002b,
   STA003,
   STA004,
   STA005a,
@@ -205,7 +192,6 @@ export const ruleExamples: RuleExamples[] = [
   VIS001,
   VIS002,
   VIS003a,
-  VIS003b,
   VIS004,
   VIS005,
   VIS006,

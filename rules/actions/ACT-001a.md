@@ -4,7 +4,7 @@ title: Start an action button with a verb that names the action
 short: Verb first
 area: actions
 status: decided
-version: "1.0.3"
+version: "1.0.4"
 verdict: unanimous
 judges: { spoken: 3, agreeing: 3 }
 law:
@@ -26,6 +26,9 @@ how_to_check:
   - 'A button that saves, sends, creates or removes something labelled "Continue", "Done", "Close" or "Next". Those words are fine only where nothing new is committed or the work is already kept (see Exceptions).'
   - 'Read each action button with its dialog title, heading, row or card: does the label start with a verb, and does the label or that context say what it acts on? On repeated row buttons the object may sit in the accessible name.'
 changelog:
+  - version: "1.0.4"
+    date: 2026-12-01
+    note: Points to DLG-004, which now holds DLG-005.
   - version: "1.0.3"
     date: 2026-11-26
     note: A link styled as a button names where it goes and points to TXT-003 and ACT-009a.
@@ -57,7 +60,7 @@ A button is a promise about what happens next. When its text names the action, t
 - A settings page has *Publish changes* at the bottom, not *Submit*.
 - Where the same short verb repeats on a page, such as *Archive* on each row of a list, keep the visible word and add the row's name to the accessible name, as ACT-001b describes: "Archive Invoice 1042".
 - A toggle on a project page names what pressing it will do now: *Follow project* while the person does not follow it, *Unfollow project* while they do.
-- Keep the verb on a destructive button that DLG-003 and DLG-005 already ask for, and keep the same verb in the dialog's title.
+- Keep the verb on a destructive button that DLG-003 and DLG-004 already ask for, and keep the same verb in the dialog's title.
 
 ## Don't
 

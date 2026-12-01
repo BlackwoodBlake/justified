@@ -8,7 +8,7 @@ const startsOn = [{ messageId: "startsOn" }];
 
 run("modifier-by-default", rule, {
   valid: [
-    // The KBD-003b Do examples, written out.
+    // The KBD-003a modifier Do examples, written out.
     `${hk}export function Invoices() { useHotkeys("mod+k", () => setOpen(true)); return null; }`,
     `window.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setOpen(true); } });`,
     `window.addEventListener("keydown", (e) => { if (e.altKey && e.shiftKey && e.code === "KeyN") newInvoice(); });`,
@@ -35,7 +35,7 @@ run("modifier-by-default", rule, {
     // A state that starts on but is not a single-key setting.
     `const [open, setOpen] = useState(true);`,
     `const [shortcutsHelpOpen, setOpen] = useState(true);`,
-    // The KBD-003b Don't and other page-wide single-key bindings with no
+    // The KBD-003a modifier Don't and other page-wide single-key bindings with no
     // gate: character-key-shortcuts (KBD-003) reports them, and this rule
     // does not repeat the report.
     `${hk}export function Invoices() { useHotkeys("n", newInvoice); return null; }`,

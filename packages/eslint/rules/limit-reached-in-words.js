@@ -1,5 +1,5 @@
 /**
- * justified/limit-reached-in-words, for FRM-017c (a guideline): when a
+ * justified/limit-reached-in-words, for FRM-017 (a guideline): when a
  * free-text field limits its length, it says in words when the limit is
  * reached, and never cuts text in silence.
  *
@@ -15,7 +15,7 @@
  * value anywhere else, such as `max={MAX}` on a counter.
  *
  * Left alone: single-line `Input` fields, since lint cannot tell free
- * text from a code, and codes are FRM-017a; a `Textarea` from any other
+ * text from a code, and codes are FRM-017's separators part; a `Textarea` from any other
  * module, which may count by itself; a count that only changes colour, and
  * whether the words that are there say the right thing, which need the
  * running page or the review skill. Whether the limit and a count show
@@ -80,7 +80,7 @@ function mightSpeak(scope, keys, skip, limit, sourceCode) {
 const isInsideAny = (node, list) => list.some((l) => isInside(node, l));
 
 export default defineRule({
-  id: "FRM-017c",
+  id: "FRM-017",
   level: "guideline",
   verdict: "Insufficient evidence (1 of 3 judges spoke)",
   description: "A text area that stops or cuts text at a limit with nothing that says so.",

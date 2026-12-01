@@ -1,5 +1,5 @@
 /**
- * justified/modifier-by-default, for KBD-003b (a rule): a shortcut the
+ * justified/modifier-by-default, for KBD-003a (a rule): a shortcut the
  * product adds includes Ctrl, Alt, Cmd or Shift by default; a single key
  * works only after the person turns such shortcuts on, or only while its own
  * control has focus.
@@ -30,7 +30,7 @@ const SETTING_NAME = /single[-_ ]?(key|char(acter)?)|char(acter)?[-_ ]?key/i;
 const STORAGE_HOOKS = /^use(Local|Session)?Storage(State)?$|^usePersisted(State)?$|^useCookie(State)?$/;
 
 export default defineRule({
-  id: "KBD-003b",
+  id: "KBD-003a",
   level: "rule",
   verdict: "Unanimous (2 of 2)",
   description:

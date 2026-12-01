@@ -1,5 +1,5 @@
 /**
- * justified/act-with-button, for ACT-009b (a guideline): a control that
+ * justified/act-with-button, for ACT-009a (a guideline): a control that
  * acts where the person is, such as saving, switching something or opening
  * a dialog or menu, is a button in code, also when it looks like a link.
  *
@@ -44,7 +44,7 @@ const goesNowhere = (href) =>
   typeof href === "string" && (href === "#" || href === "" || /^\s*javascript:/i.test(href));
 
 export default defineRule({
-  id: "ACT-009b",
+  id: "ACT-009a",
   level: "guideline",
   verdict: "Insufficient evidence (1 of 3 judges spoke)",
   description:

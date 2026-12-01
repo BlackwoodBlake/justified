@@ -112,7 +112,7 @@ export function Address() {
       const [hint, setHint] = useState("")
       return <Input onChange={(e) => setHint(e.target.value.length > 3 ? "Looks good" : "")} />
     }`,
-    // A limit message in a state named for the limit is FRM-017c, not an error
+    // A limit message in a state named for the limit is FRM-017, not an error
     `
     export function A() {
       const [limitError, setLimitError] = useState("")

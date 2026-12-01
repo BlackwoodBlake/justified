@@ -19,7 +19,7 @@ import {
 import { pasteLastText, type PasteLast } from "./paste-log";
 
 /*
- * For FRM-017, FRM-017a, FRM-017b and FRM-017c.
+ * For FRM-017 and FRM-017b.
  *
  * Paste cannot be tried from a button that fills the clipboard, because a
  * page may not write to it in every setting. So each sample is written out on
@@ -135,7 +135,7 @@ export function Samples({
 export const box = "grid w-full max-w-sm gap-3 rounded-lg border border-border bg-background p-4";
 
 /* ------------------------------------------------------------------ */
-/* One-line and multi-line fields for FRM-017 and FRM-017a            */
+/* One-line and multi-line fields for FRM-017                          */
 /* ------------------------------------------------------------------ */
 
 export type PasteFieldProps = {
@@ -337,7 +337,7 @@ export function PasteField(p: PasteFieldProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Text with a limit, for FRM-017b and FRM-017c                       */
+/* Text with a limit, for FRM-017b and FRM-017                        */
 /* ------------------------------------------------------------------ */
 
 const sentences = [

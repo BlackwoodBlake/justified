@@ -24,7 +24,7 @@
  * Exceptions); lint cannot tell, so the message says so. Codes split over
  * several boxes, key filters, masking libraries and cut pastes need
  * judgement or the running page; `maxLength` and `slice` on free text are
- * justified/limit-reached-in-words (FRM-017c).
+ * justified/limit-reached-in-words (FRM-017).
  */
 import { defineRule } from "../lib/define-rule.js";
 import { blocksPaste, isSingleLine, resolveFunction } from "../lib/form-entry-helpers.js";
@@ -88,7 +88,7 @@ function maybeSignIn(opening) {
 export default defineRule({
   id: "FRM-017",
   level: "guideline",
-  verdict: "Insufficient evidence (0 of 3 judges spoke)",
+  verdict: "Insufficient evidence (1 of 3 judges spoke)",
   description: "A text field, a form or the page that cancels paste, outside sign-in.",
   messages: {
     pasteBlocked:

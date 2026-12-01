@@ -5,7 +5,7 @@ short: Error at the field
 area: forms
 status: decided
 core: true
-version: "1.0.3"
+version: "1.0.4"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }
 law:
@@ -44,6 +44,9 @@ how_to_check:
   - 'A control with `aria-invalid="true"` whose `aria-describedby` is missing or does not include the `id` of its visible error message.'
   - 'When the server rejects a value, such as an email address already in use, does the message show at that field and not only at the top?'
 changelog:
+  - version: "1.0.4"
+    date: 2026-12-01
+    note: Points to FRM-017, which now holds FRM-017c.
   - version: "1.0.3"
     date: 2026-11-26
     note: Refers to FRM-017c for what a free-text field says at its length limit.
@@ -88,4 +91,4 @@ People correct a value where the value is. If the message lives in another place
 - Problems that are not about a value the person entered, such as a service that is down, missing permission or not being eligible, do not belong at a field. Show them as a message for the page or the form instead.
 - This rule does not set whether the message goes above or below the input, or whether it replaces the hint text. Both are left to the component. If the message does take the place of the hint, it must repeat whatever the hint said that the person needs to fix the value.
 - When the error appears is covered by FRM-002b.
-- What a free-text field says when its length limit is reached or passed is the guideline FRM-017c. An error for text that is too long still shows at the field, as this rule asks.
+- What a free-text field says when its length limit is reached or passed is the guideline FRM-017. An error for text that is too long still shows at the field, as this rule asks.

@@ -4,7 +4,7 @@ title: Ask before a full-screen dialog throws away unsaved changes, and only whe
 short: Unsaved changes, full screen
 area: forms
 status: decided
-version: "1.0.5"
+version: "1.0.6"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }
 law:
@@ -31,6 +31,9 @@ how_to_check:
   - 'An `onOpenChange`, `onEscapeKeyDown` or `popstate` handler that closes the full-screen dialog without the same unsaved-changes check that Cancel uses.'
   - 'A question with a third button such as "Save as draft", choices named "Yes" and "No", or a question shown when the way out keeps a draft.'
 changelog:
+  - version: "1.0.6"
+    date: 2026-12-01
+    note: Points to DLG-004, which now holds DLG-005.
   - version: "1.0.5"
     date: 2026-11-27
     note: How to check tests only this rule; focus and Escape in the question are left to DLG-004, DLG-001 and DLG-006.
@@ -67,7 +70,7 @@ A full-screen dialog, one that covers the whole screen and is used on small scre
 - An action that keeps the work and then closes never asks. If the close icon keeps the review as a draft and says so, it closes at once. Keeping a draft happens this way, or by saving as the person goes, never as a third button in the confirmation.
 - When the close icon keeps a draft and *Cancel* discards, give the close icon an accessible name that says so, such as "Save draft and close". Escape, a swipe and the browser back button do what the close icon does: they keep the draft and close at once. Only *Cancel* leads to "Discard this review?". Escape still matches a visible way out, as DLG-001 asks.
 - Focus starts on *Cancel* when the confirmation opens, as DLG-004 says. *Discard review* is never the default, so a stray Enter changes nothing. Escape inside the confirmation does what *Cancel* does, as DLG-001 says.
-- Give *Discard review* the danger style and a label that names what is lost, as DLG-003 and DLG-005 say.
+- Give *Discard review* the danger style and a label that names what is lost, as DLG-003 and DLG-004 say.
 - Mark only the confirmation as the modal layer while it is open, with the question as its name, so a screen reader announces it and the review beneath cannot be reached.
 - Count a change only when a value differs from what the view started with. Typing a word and deleting it again is no change. A value the product filled in by default is not a change by the person, but a value the browser or a password manager filled in at the person's request is.
 - The person opens *Write a review*, reads the hotel's questions, types nothing and closes it. It closes at once.

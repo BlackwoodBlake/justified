@@ -4,7 +4,7 @@ title: Give a text field that takes only digits the digit keypad with inputmode
 short: Digit keypad
 area: forms
 status: decided
-version: "1.0.1"
+version: "1.0.2"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }
 law:
@@ -26,6 +26,9 @@ how_to_check:
   - 'A text `<Input>` validated by a pattern for a decimal number with no minus sign, such as `z.string().regex(/^\d+([.,]\d+)?$/)`, with no `inputMode="decimal"`.'
   - '`inputMode="numeric"` or `inputMode="decimal"` on a field whose validation pattern allows letters, such as `/^[A-Z]{2}-\d+$/`.'
 changelog:
+  - version: "1.0.2"
+    date: 2026-12-01
+    note: Points to FRM-017, which now holds FRM-017a.
   - version: "1.0.1"
     date: 2026-11-27
     note: Leaves the number input to FRM-014b instead of listing it as a Don't.
@@ -54,7 +57,7 @@ Fewer than two judges have spoken about the digit keypad, so the verdict is Insu
 
 ## Do
 
-- On a gym's payment page, *Card number* is `<Input autoComplete="cc-number" inputMode="numeric" />` and *Security code* is `<Input autoComplete="cc-csc" inputMode="numeric" />`. Both keep their visible labels (FRM-001) and their `autocomplete` values (FRM-007). A keypad may have no space key, but spaces people paste are still accepted, as the guideline FRM-017a says.
+- On a gym's payment page, *Card number* is `<Input autoComplete="cc-number" inputMode="numeric" />` and *Security code* is `<Input autoComplete="cc-csc" inputMode="numeric" />`. Both keep their visible labels (FRM-001) and their `autocomplete` values (FRM-007). A keypad may have no space key, but spaces people paste are still accepted, as the guideline FRM-017 says.
 - *Membership number* takes ten digits, such as "0471826390". It gets `inputMode="numeric"` and is checked as a string, so the leading zero stays.
 - A masked *PIN* field still gets `inputMode="numeric"`. On sign-in, FRM-008 covers how it takes a paste and a password manager.
 - *Top-up amount* in euros and *Room length in metres* take a decimal part, so they get `inputMode="decimal"`. Parse the value with the person's locale in mind: on many devices the decimal key types a comma.

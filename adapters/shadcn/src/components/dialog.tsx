@@ -32,7 +32,7 @@ import { Button } from "./button";
  *   - A dialog opened over another makes the one beneath inert, so only the
  *     top layer can be reached (DLG-002, DLG-007). See lib/dialog-focus.
  *
- * To confirm a destructive action, use AlertDialog instead (DLG-003 to DLG-005).
+ * To confirm a destructive action, use AlertDialog instead (DLG-003, DLG-004).
  * Open one dialog at a time. Only over a full-screen dialog may one short
  * confirmation sit on top (DLG-002).
  *

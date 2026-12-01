@@ -1,5 +1,5 @@
 /**
- * justified/separators-accepted, for FRM-017a (a guideline): a phone,
+ * justified/separators-accepted, for FRM-017 (a guideline): a phone,
  * card, account or reference number takes the spaces, hyphens, brackets
  * and dots people type or paste, and the code removes them before checking.
  *
@@ -217,9 +217,9 @@ function rewritesValue(fn, keys) {
 }
 
 export default defineRule({
-  id: "FRM-017a",
+  id: "FRM-017",
   level: "guideline",
-  verdict: "Insufficient evidence (0 of 3 judges spoke)",
+  verdict: "Insufficient evidence (1 of 3 judges spoke)",
   type: "suggestion",
   description:
     "Phone, card, account and reference fields that refuse or cut the spaces and separators people type or paste.",

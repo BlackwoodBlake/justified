@@ -16,6 +16,7 @@ export type IdRule = {
   verdict: string;
   judges: { spoken: number; agreeing: number };
   law?: { criterion: string; name: string; relation: string }[];
+  replaces?: string[];
 };
 
 export type IdEntry = {
@@ -29,6 +30,8 @@ export type IdEntry = {
   status: string;
   /** Only for a Requirement: the WCAG 2.2 criteria it requires. */
   wcag?: { criterion: string; name: string }[];
+  /** Ids of retired rules this one took in. An override that names one is moved here by hand. */
+  replaces?: string[];
 };
 
 const VERDICT: Record<string, string> = {
@@ -61,6 +64,7 @@ export function buildIds(rules: IdRule[]): IdEntry[] {
     if (r.verdict === "requirement") {
       entry.wcag = (r.law ?? []).filter((l) => l.relation === "requires").map((l) => ({ criterion: String(l.criterion), name: l.name }));
     }
+    if (r.replaces?.length) entry.replaces = [...r.replaces];
     return entry;
   });
 }

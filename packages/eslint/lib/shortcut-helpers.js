@@ -1,7 +1,7 @@
 /**
  * shortcut-helpers.js: finds page-wide keyboard shortcuts made of character
  * keys, for `character-key-shortcuts` (KBD-003) and `modifier-by-default`
- * (KBD-003b).
+ * (KBD-003a).
  *
  * A binding is page-wide when it is:
  *   - `useHotkeys(keys, …)` from react-hotkeys-hook whose returned ref is

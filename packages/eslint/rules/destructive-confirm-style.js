@@ -1,5 +1,5 @@
 /**
- * justified/destructive-confirm-style, for DLG-005 (a guideline): in a
+ * justified/destructive-confirm-style, for DLG-004 (a guideline): in a
  * dialog that asks the person to confirm a destructive action, the
  * destructive button has the danger style.
  *
@@ -91,7 +91,7 @@ const fadingClass = (classes) =>
   });
 
 export default defineRule({
-  id: "DLG-005",
+  id: "DLG-004",
   level: "guideline",
   verdict: "Split (1 of 2)",
   description:

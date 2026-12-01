@@ -1,7 +1,7 @@
 /**
  * button-label-helpers.js: reading a button's visible words and its
  * classes, for justified/no-generic-button-label (ACT-001a) and
- * justified/destructive-confirm-style (DLG-005).
+ * justified/destructive-confirm-style (DLG-004).
  *
  * Like jsx.js, each helper answers only what the code states for certain,
  * and returns `undefined` when it cannot tell.

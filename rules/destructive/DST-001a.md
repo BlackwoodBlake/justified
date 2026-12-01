@@ -5,7 +5,7 @@ short: Undo over asking
 area: destructive
 status: decided
 core: true
-version: "1.0.6"
+version: "1.0.7"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }
 law:
@@ -28,6 +28,9 @@ how_to_check:
   - 'An *Undo* that restores only part, such as the item without its files, comments or place in the list, or an *Undo* shown for something that has left the product, such as a sent email.'
   - 'An *Undo* reachable only by Ctrl+Z with nothing on screen, or a message with *Undo* that takes focus when it appears.'
 changelog:
+  - version: "1.0.7"
+    date: 2026-12-01
+    note: Points to DLG-004, which now holds DLG-005.
   - version: "1.0.6"
     date: 2026-11-28
     note: Points to KBD-004 for focus when the removed item's own control had it.
@@ -85,6 +88,6 @@ People slip. They pick the wrong row, tap a moment too early or change their min
 
 ## Exceptions
 
-- **Actions that cannot be fully reversed.** A payment that has gone through, a message delivered to other people or a legal step has no full Undo, so this rule's second half does not apply. DST-001b decides whether to ask first, also for a step that can be reversed but would cost a lot if it went wrong. How that question looks and behaves is covered by DLG-003, DLG-004 and DLG-005.
+- **Actions that cannot be fully reversed.** A payment that has gone through, a message delivered to other people or a legal step has no full Undo, so this rule's second half does not apply. DST-001b decides whether to ask first, also for a step that can be reversed but would cost a lot if it went wrong. How that question looks and behaves is covered by DLG-003 and DLG-004.
 - **Unsaved input in a dialog, a sheet or on a page.** FRM-004a decides what closing a full-screen dialog does, and the guideline FRM-004b what closing a smaller dialog or a sheet does. The guideline FRM-004c decides what leaving a page does, and the guideline FRM-004d prefers keeping the work there. If closing or leaving keeps a draft the person can get back, nothing is thrown away and no question is asked.
 - **Typing in a field.** Changing text the person is still typing is not an action in this rule. The browser's own undo covers it.

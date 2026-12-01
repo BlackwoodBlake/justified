@@ -5,7 +5,7 @@
     "title": "Start an action button with a verb that names the action",
     "level": "rule",
     "verdict": "Unanimous (3 of 3)",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "decided"
   },
   {
@@ -37,7 +37,7 @@
     "title": "Give at most one button in a group the most emphasised style",
     "level": "rule",
     "verdict": "Unanimous (3 of 3)",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "decided"
   },
   {
@@ -55,7 +55,7 @@
     "title": "Put the confirming button last when a dialog's action buttons sit side by side",
     "level": "rule",
     "verdict": "Unanimous (3 of 3)",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "decided"
   },
   {
@@ -139,7 +139,7 @@
     "title": "Give everything people click to go somewhere or to act the role of a control in code",
     "level": "rule",
     "verdict": "Requirement",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "status": "decided",
     "wcag": [
       {
@@ -150,21 +150,15 @@
   },
   {
     "id": "ACT-009a",
-    "short": "Links to go somewhere",
-    "title": "Build a control that only takes people somewhere as a link, also when it looks like a button",
+    "short": "Link or button by job",
+    "title": "Build a control that goes somewhere as a link and one that acts as a button, whatever it looks like",
     "level": "guideline",
     "verdict": "Insufficient evidence (1 of 3 judges spoke)",
-    "version": "1.0.0",
-    "status": "decided"
-  },
-  {
-    "id": "ACT-009b",
-    "short": "Buttons to act",
-    "title": "Build a control that acts where the person is as a button, also when it looks like a link",
-    "level": "guideline",
-    "verdict": "Insufficient evidence (1 of 3 judges spoke)",
-    "version": "1.0.0",
-    "status": "decided"
+    "version": "2.0.0",
+    "status": "decided",
+    "replaces": [
+      "ACT-009b"
+    ]
   },
   {
     "id": "DLG-001",
@@ -181,7 +175,7 @@
     "title": "Keep one dialog open at a time",
     "level": "rule",
     "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "decided"
   },
   {
@@ -190,26 +184,20 @@
     "title": "Name the action on the destructive button and always offer Cancel",
     "level": "rule",
     "verdict": "Unanimous (3 of 3)",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "decided"
   },
   {
     "id": "DLG-004",
-    "short": "No destructive default",
-    "title": "Never make the destructive button the default in a confirmation dialog",
+    "short": "Safe destructive confirm",
+    "title": "In a destructive confirmation, start focus on Cancel and give the destructive button the danger style",
     "level": "guideline",
     "verdict": "Split (1 of 2)",
-    "version": "1.0.3",
-    "status": "decided"
-  },
-  {
-    "id": "DLG-005",
-    "short": "Danger style",
-    "title": "Give the destructive button the danger style, also when the person asked for the action",
-    "level": "guideline",
-    "verdict": "Split (1 of 2)",
-    "version": "1.0.5",
-    "status": "decided"
+    "version": "2.0.0",
+    "status": "decided",
+    "replaces": [
+      "DLG-005"
+    ]
   },
   {
     "id": "DLG-006",
@@ -235,7 +223,7 @@
     "title": "Make destructive actions reversible, and offer Undo instead of asking first",
     "level": "rule",
     "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "status": "decided"
   },
   {
@@ -244,7 +232,7 @@
     "title": "Ask before an action only when it cannot be reversed or a mistake would cost a lot",
     "level": "rule",
     "verdict": "Unanimous (3 of 3)",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "status": "decided"
   },
   {
@@ -262,7 +250,7 @@
     "title": "Show a successful result in the view, not only in a toast that disappears",
     "level": "rule",
     "verdict": "Unanimous (3 of 3)",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "decided"
   },
   {
@@ -304,7 +292,7 @@
     "title": "Show a field's error as text at the field",
     "level": "rule",
     "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "decided"
   },
   {
@@ -313,7 +301,7 @@
     "title": "Show a field's error when the person leaves the field or sends the form, and clear it as soon as the value is valid",
     "level": "rule",
     "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "status": "decided"
   },
   {
@@ -331,7 +319,7 @@
     "title": "Ask before a full-screen dialog throws away unsaved changes, and only when something would be lost",
     "level": "rule",
     "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "status": "decided"
   },
   {
@@ -340,7 +328,7 @@
     "title": "Ask before a dialog or sheet that does not fill the screen throws away unsaved changes, and only when something would be lost",
     "level": "guideline",
     "verdict": "Insufficient evidence (1 of 3 judges spoke)",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "decided"
   },
   {
@@ -349,7 +337,7 @@
     "title": "Ask before leaving a page throws away unsaved changes, and only when something would be lost",
     "level": "guideline",
     "verdict": "Insufficient evidence (1 of 3 judges spoke)",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "status": "decided"
   },
   {
@@ -468,7 +456,7 @@
     "title": "Let a control that holds a choice only record it, and put actions on buttons and links, even with a notice",
     "level": "rule",
     "verdict": "Majority (2 of 3)",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "decided"
   },
   {
@@ -501,7 +489,7 @@
     "title": "Give a text field that takes only digits the digit keypad with inputmode",
     "level": "guideline",
     "verdict": "Insufficient evidence (1 of 3 judges spoke)",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "status": "decided"
   },
   {
@@ -510,7 +498,7 @@
     "title": "Put a string of digits that is not a quantity in a text input, never a number input",
     "level": "guideline",
     "verdict": "Insufficient evidence (1 of 3 judges spoke)",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "status": "decided"
   },
   {
@@ -542,21 +530,16 @@
   },
   {
     "id": "FRM-017",
-    "short": "Paste allowed",
-    "title": "Let every text field take a pasted value, and never cut it without saying so",
+    "short": "Take what people paste",
+    "title": "Let every text field take a pasted value, accept separators in numbers and codes, and never cut text in silence",
     "level": "guideline",
-    "verdict": "Insufficient evidence (0 of 3 judges spoke)",
-    "version": "1.0.0",
-    "status": "decided"
-  },
-  {
-    "id": "FRM-017a",
-    "short": "Separators accepted",
-    "title": "Accept the spaces and separators people write in a number or code, and remove them before checking",
-    "level": "guideline",
-    "verdict": "Insufficient evidence (0 of 3 judges spoke)",
-    "version": "1.0.0",
-    "status": "decided"
+    "verdict": "Insufficient evidence (1 of 3 judges spoke)",
+    "version": "2.0.0",
+    "status": "decided",
+    "replaces": [
+      "FRM-017a",
+      "FRM-017c"
+    ]
   },
   {
     "id": "FRM-017b",
@@ -564,16 +547,7 @@
     "title": "State a free-text field's length limit and show how much is used",
     "level": "guideline",
     "verdict": "Insufficient evidence (1 of 3 judges spoke)",
-    "version": "1.0.1",
-    "status": "decided"
-  },
-  {
-    "id": "FRM-017c",
-    "short": "Limit reached in words",
-    "title": "Say in words when a free-text limit is reached, and never cut text in silence",
-    "level": "guideline",
-    "verdict": "Insufficient evidence (1 of 3 judges spoke)",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "status": "decided"
   },
   {
@@ -582,7 +556,7 @@
     "title": "Let the keyboard do everything the pointer can, and show where focus is",
     "level": "rule",
     "verdict": "Requirement",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "status": "decided",
     "wcag": [
       {
@@ -616,7 +590,7 @@
     "title": "Let people turn off or change a shortcut made only of character keys",
     "level": "rule",
     "verdict": "Requirement",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "status": "decided",
     "wcag": [
       {
@@ -627,21 +601,15 @@
   },
   {
     "id": "KBD-003a",
-    "short": "Findable shortcuts",
-    "title": "Show every shortcut the product adds, beside its command or in one list",
+    "short": "Safe, findable shortcuts",
+    "title": "Build every shortcut the product adds on a modifier key by default, and show it beside its command or in one list",
     "level": "rule",
     "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.0",
-    "status": "decided"
-  },
-  {
-    "id": "KBD-003b",
-    "short": "Modifier by default",
-    "title": "Build a shortcut on a modifier key by default",
-    "level": "rule",
-    "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.0",
-    "status": "decided"
+    "version": "2.0.0",
+    "status": "decided",
+    "replaces": [
+      "KBD-003b"
+    ]
   },
   {
     "id": "KBD-004",
@@ -776,20 +744,14 @@
   {
     "id": "STA-002a",
     "short": "Nothing here yet",
-    "title": "Say what will appear in a space that holds nothing yet, and offer the first step",
+    "title": "Say what will appear in a space that holds nothing, only once loading has finished, and offer the first step",
     "level": "rule",
     "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.0",
-    "status": "decided"
-  },
-  {
-    "id": "STA-002b",
-    "short": "Loading is not empty",
-    "title": "Never say a space is empty while its content is still loading",
-    "level": "rule",
-    "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.0",
-    "status": "decided"
+    "version": "2.0.0",
+    "status": "decided",
+    "replaces": [
+      "STA-002b"
+    ]
   },
   {
     "id": "STA-003",
@@ -797,7 +759,7 @@
     "title": "When a search or filter matches nothing, say so and offer a way to change it",
     "level": "guideline",
     "verdict": "Insufficient evidence (1 of 3 judges spoke)",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "status": "decided"
   },
   {
@@ -1050,7 +1012,7 @@
     "title": "Make every link's destination clear from its text, its name or the sentence it sits in",
     "level": "rule",
     "verdict": "Requirement",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "status": "decided",
     "wcag": [
       {
@@ -1069,7 +1031,7 @@
     "title": "Give text at least 4.5:1 contrast against the colour it is actually drawn on",
     "level": "rule",
     "verdict": "Requirement",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "status": "decided",
     "wcag": [
       {
@@ -1084,37 +1046,25 @@
     "title": "Use each colour token only for the role and the pairs it was made for",
     "level": "rule",
     "verdict": "Unanimous (3 of 3)",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "status": "decided"
   },
   {
     "id": "VIS-003a",
     "short": "Not by colour alone",
-    "title": "Never let colour be the only sign of what something means or which state it is in",
+    "title": "Never let colour be the only sign of what something means, which state it is in, or that a word is a link",
     "level": "rule",
     "verdict": "Requirement",
-    "version": "1.0.1",
+    "version": "2.0.0",
     "status": "decided",
     "wcag": [
       {
         "criterion": "1.4.1",
         "name": "Use of Color"
       }
-    ]
-  },
-  {
-    "id": "VIS-003b",
-    "short": "Links in text",
-    "title": "Make a link in running text stand out from the words around it by more than colour",
-    "level": "rule",
-    "verdict": "Requirement",
-    "version": "1.0.0",
-    "status": "decided",
-    "wcag": [
-      {
-        "criterion": "1.4.1",
-        "name": "Use of Color"
-      }
+    ],
+    "replaces": [
+      "VIS-003b"
     ]
   },
   {

@@ -4,7 +4,7 @@ title: State a free-text field's length limit and show how much is used
 short: Length limit shown
 area: forms
 status: decided
-version: "1.0.1"
+version: "1.0.2"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }
 law:
@@ -29,6 +29,9 @@ how_to_check:
   - 'A limit only in a schema, such as `z.string().max(500)`, with no limit stated and no count shown before the form is sent.'
   - 'A count such as `{value.length}/500` in a `<span>` that the field does not point to with `aria-describedby`.'
 changelog:
+  - version: "1.0.2"
+    date: 2026-12-01
+    note: Points to FRM-017, which now holds FRM-017a and FRM-017c.
   - version: "1.0.1"
     date: 2026-11-26
     note: Checked by review, since no lint rule covers it. No change in what the guideline asks.
@@ -45,7 +48,7 @@ When a free-text field limits how many characters or words it takes, state the l
 
 A limit people cannot see is one they find only by running into it. Knowing it before they start lets people plan what to write, and a count lets them trim while they write instead of after they are stopped or refused. A screen reader user cannot glance at a counter in the corner, so the count has to be tied to the field and read as words.
 
-No WCAG criterion requires a counter. [WCAG 2.2, 3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions) supports stating the limit, and [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages) supports how a changing count reaches assistive technology without taking focus. What happens when the limit is reached is FRM-017c.
+No WCAG criterion requires a counter. [WCAG 2.2, 3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions) supports stating the limit, and [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages) supports how a changing count reaches assistive technology without taking focus. What happens when the limit is reached is FRM-017.
 
 ## Our reasons
 
@@ -73,7 +76,7 @@ Fewer than two judges have spoken about showing a length limit and a count, so t
 
 ## Exceptions
 
-- **Reaching the limit.** What the field says when the limit is reached or passed, and whether it stops input, is FRM-017c.
-- **Short coded fields.** A postcode, a card number or another code is FRM-017a, which checks the length after cleaning.
+- **Reaching the limit.** What the field says when the limit is reached or passed, and whether it stops input, is FRM-017.
+- **Short coded fields.** A postcode, a card number or another code is FRM-017, which checks the length after cleaning.
 - **Paste.** Whether a field takes a paste at all is FRM-017.
-- **A product that chooses otherwise.** This is a guideline. A product without a count still never cuts text in silence (FRM-017c) and shows an error for text that is too long as FRM-002a describes.
+- **A product that chooses otherwise.** This is a guideline. A product without a count still never cuts text in silence (FRM-017) and shows an error for text that is too long as FRM-002a describes.

@@ -2,7 +2,7 @@
  * link-role-helpers.js: telling a click that only goes somewhere from one
  * that acts, for justified/clickable-has-role (ACT-009),
  * justified/navigate-with-link (ACT-009a) and justified/act-with-button
- * (ACT-009b).
+ * (ACT-009a).
  *
  * Like `jsx.js`, each helper answers only what the code shows for certain.
  * A handler the helpers cannot read, such as one passed in by props, is

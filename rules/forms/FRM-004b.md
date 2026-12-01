@@ -4,7 +4,7 @@ title: Ask before a dialog or sheet that does not fill the screen throws away un
 short: Unsaved changes, small dialog
 area: forms
 status: decided
-version: "1.0.2"
+version: "1.0.3"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }
 law:
@@ -31,6 +31,9 @@ how_to_check:
   - 'An `onOpenChange`, `onEscapeKeyDown`, `onPointerDownOutside` or `onInteractOutside` handler that closes the dialog without the unsaved-changes check that Cancel uses.'
   - 'A change check that counts key presses or touched fields instead of comparing values with what the view started with, such as `touchedFields` in place of `isDirty`.'
 changelog:
+  - version: "1.0.3"
+    date: 2026-12-01
+    note: Points to DLG-004, which now holds DLG-005.
   - version: "1.0.2"
     date: 2026-11-27
     note: How to check tests only this guideline; whether the question replaces the dialog's content is left to DLG-002.
@@ -65,7 +68,7 @@ Fewer than two judges have spoken about ordinary dialogs and sheets, so the verd
 - *Cancel* in the question means "do not leave". It brings back the three fields as the person left them. Focus returns to the form's *Cancel* button if that was pressed, as DLG-002 says, and otherwise to where it was.
 - Ask on every way of closing that would throw the changes away: *Cancel*, the close icon, Escape, a press on the backdrop if the product closes dialogs that way, a swipe that dismisses a sheet, and the browser back button if it closes the view. Send them all through the same code, as DLG-001 asks for Escape, so none can skip the question.
 - On a phone, a volunteer writes why they cannot come in a sheet *Report an absence* and swipes it down. The sheet stays open and its content is replaced by "Discard this absence report?" with *Cancel* and *Discard absence report*. Treat a modal sheet as a dialog when you apply DLG-002. That is our reading.
-- The question is a destructive confirmation. Word its title and buttons as DLG-003 and ACT-001a say, put *Cancel* before *Discard shift* as ACT-003a says, start focus on *Cancel* as DLG-004 says, and give *Discard shift* the danger style as DLG-005 says. Escape inside the question does what *Cancel* does, as DLG-001 says.
+- The question is a destructive confirmation. Word its title and buttons as DLG-003 and ACT-001a say, put *Cancel* before *Discard shift* as ACT-003a says, start focus on *Cancel* as DLG-004 says, and give *Discard shift* the danger style, as DLG-004 also says. Escape inside the question does what *Cancel* does, as DLG-001 says.
 - When the question replaces the content, let its heading become the dialog's name, for example with `aria-labelledby`, so a screen reader announces the question when focus moves to *Cancel*.
 - Count a change only when a value differs from what the view started with. Typing in *Task* and deleting it again is no change. A value the product filled in, such as today's date in *Date*, is not a change by the person. A value the browser filled in at the person's request is. One small change alone does not bring the question; Exceptions says where the line goes.
 - A dialog *Rename rota* has one field, *Name*. The person types a new name and presses Escape. The dialog closes at once and the rota keeps its old name, because one short field is quick to fill in again.

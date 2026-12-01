@@ -335,7 +335,7 @@ export const KBD003: RuleExamples = {
         <>
           Click inside the frame, then press <Kbd>Shift</Kbd>+<Kbd>D</Kbd>: the draft is deleted. Shift still types a
           capital D, so this is a character-key shortcut, and the page offers no switch and no remap. Shift alone meets
-          KBD-003b&apos;s default, but this rule still asks for a way out. Typing a capital D in the search field is
+          KBD-003a&apos;s default, but this rule still asks for a way out. Typing a capital D in the search field is
           ignored, as it should be, but that is not a way out.
         </>
       ),

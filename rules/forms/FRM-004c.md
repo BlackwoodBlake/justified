@@ -4,7 +4,7 @@ title: Ask before leaving a page throws away unsaved changes, and only when some
 short: Unsaved changes, page
 area: forms
 status: decided
-version: "1.0.1"
+version: "1.0.2"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }
 law:
@@ -31,6 +31,9 @@ how_to_check:
   - 'A `beforeunload` listener that does not depend on `isDirty`, a `window.confirm()` for a move inside the product, or a guard on `router.push` alone that lets `Link` clicks and the back button through.'
   - 'A question with a third button such as "Save and leave", choices named "OK", "Yes" or "No", or any question on a page whose changes are already kept as the person goes.'
 changelog:
+  - version: "1.0.2"
+    date: 2026-12-01
+    note: Points to DLG-004, which now holds DLG-005.
   - version: "1.0.1"
     date: 2026-11-27
     note: Leaves where focus starts in the question to DLG-004 instead of listing it as a Don't.
@@ -63,7 +66,7 @@ Fewer than two judges have spoken about leaving a page with unsaved changes, so 
 - *Discard changes* goes where the person was heading, here to *Bookings*. Never trap the person on the page.
 - Ask on every way of leaving inside the product that would throw the changes away: links and menu items, breadcrumbs, the page's own *Cancel* and back button, and the browser back and forward buttons when the router handles them. Send them all through one guard, such as React Router's `useBlocker`, so none can skip the question.
 - The host presses the browser back button and then *Cancel* in the question. The page stays, and the address and the browser history are as they were before the press.
-- Build the product's question as a destructive confirmation, such as shadcn `AlertDialog`. Word its title and buttons as DLG-003 and ACT-001a say, put *Cancel* before *Discard changes* as ACT-003a says, start focus on *Cancel* as DLG-004 says, and give *Discard changes* the danger style as DLG-005 says. Escape does what *Cancel* does, as DLG-001 says. It opens over the page, not over another dialog, so DLG-002 does not stand in its way.
+- Build the product's question as a destructive confirmation, such as shadcn `AlertDialog`. Word its title and buttons as DLG-003 and ACT-001a say, put *Cancel* before *Discard changes* as ACT-003a says, start focus on *Cancel* as DLG-004 says, and give *Discard changes* the danger style, as DLG-004 also says. Escape does what *Cancel* does, as DLG-001 says. It opens over the page, not over another dialog, so DLG-002 does not stand in its way.
 - Leaving the document is the browser's to show: closing the tab, reloading, typing a new address or following a link to another site. For these, handle `beforeunload` and call `preventDefault()`, so the browser shows its own prompt. Add the handler only while the form has unsaved changes and remove it when they are saved or undone. The browser words the prompt; a custom text in `returnValue` is not shown. That this prompt counts as the question is our own reading for the web (see Our reasons).
 - Count a change only when a value differs from what the page loaded with, such as `formState.isDirty` in react-hook-form. Typing in *Title* and deleting it again is no change. A value the product filled in by default is not a change by the person, but a value the browser or a password manager filled in at the person's request is.
 - The host opens *Edit listing*, reads it, changes nothing and clicks *Bookings*. The page changes at once.

@@ -40,7 +40,7 @@ run("limit-reached-in-words", rule, {
         </div>
       );
     }`,
-    // A single-line Input with maxLength: lint cannot tell free text from a code (FRM-017a).
+    // A single-line Input with maxLength: lint cannot tell free text from a code (FRM-017).
     `import { Input } from "@/components/ui/input";
     export const Postcode = () => <Input maxLength={8} />;`,
     // A Textarea from another module may count by itself.
