@@ -4,7 +4,7 @@ title: Show a field's error when the person leaves the field or sends the form, 
 short: When errors show
 area: forms
 status: decided
-version: "1.0.6"
+version: "1.0.7"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }
 law:
@@ -26,11 +26,14 @@ conflicts_checked: 2026-11-26
 check: lint
 how_to_check:
   - '`useForm({ mode: "onChange" })` or `mode: "all"` in react-hook-form, which shows new errors while people type, unless the field creates a new value with its rules listed beside it, such as a new password (see Exceptions).'
-  - '`mode: "onBlur"` or `mode: "onTouched"` in react-hook-form. Both check a field on blur even when it was only tabbed past. `onBlur` also keeps a shown error until the field is left again, and `onTouched` shows new errors while typing once a field is touched.'
-  - '`reValidateMode: "onBlur"` or `reValidateMode: "onSubmit"`, which, once the form has been sent, keeps a shown error after the value is fixed until the field is left or the form is sent again.'
+  - '`mode: "onBlur"` or `mode: "onTouched"` in react-hook-form. Both check a field only tabbed past, and `onTouched` then adds errors while typing. Keep the default mode and call `trigger(name)` on blur when the field is dirty, and on change when it shows an error.'
+  - '`reValidateMode: "onBlur"` or `reValidateMode: "onSubmit"` with no change handler that calls `trigger(name)` on a field showing an error. Without one, a fixed error stays after a send until the field is left or the form is sent again.'
   - 'An `onChange` handler that calls `setError`, `trigger()` or a zod `safeParse` and sets a new error, rather than only clearing an error already shown.'
   - 'A check only the server can make, such as an address lookup, called from `onChange` or a debounced effect on the value instead of on blur or send.'
 changelog:
+  - version: "1.0.7"
+    date: 2026-12-01
+    note: How to check names the react-hook-form setup that keeps the rule, and no longer counts reValidateMode "onSubmit" as a sign when a change handler rechecks a shown error.
   - version: "1.0.6"
     date: 2026-12-01
     note: Points to FRM-017, which now holds FRM-017c.

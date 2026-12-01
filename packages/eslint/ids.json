@@ -301,7 +301,7 @@
     "title": "Show a field's error when the person leaves the field or sends the form, and clear it as soon as the value is valid",
     "level": "rule",
     "verdict": "Unanimous (2 of 2)",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "status": "decided"
   },
   {
