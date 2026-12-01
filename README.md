@@ -2,7 +2,7 @@
 
 [![check](https://github.com/blackwoodblake/justified/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/blackwoodblake/justified/actions/workflows/check.yml)
 
-An open design system on top of shadcn that starts with behaviour rules, each one tested against WCAG 2.2 and weighed by established design systems.
+An open design system on top of shadcn that starts with behaviour rules, each one tested against WCAG 2.2 and weighed by established design systems. It holds 76 rules and 20 guidelines.
 
 **Website:** [blackwoodblake.com/design-system](https://blackwoodblake.com/design-system/), with every rule, its verdict and live Do and Don't examples.
 
@@ -15,6 +15,8 @@ An open design system on top of shadcn that starts with behaviour rules, each on
 ## Why behaviour rules
 
 shadcn and Radix give you well-built parts: a dialog that traps focus, a button with the right role. They do not decide how the parts should behave in your product: whether a send button may be disabled, which button goes last in a dialog, when an error appears. Those decisions are where interfaces, and AI coding agents, most often go wrong. Justified writes them down as short rules with ids, such as FRM-002a, so people and agents can build and review by them.
+
+You do not need to learn them all at once. Fifteen of the rules form the core: the ones coding agents broke most often in our tests. The agent files and the website show them first.
 
 ## How a rule is decided
 
@@ -29,7 +31,8 @@ The verdict is Requirement, Unanimous, Majority, Split or Insufficient evidence,
 ## Use it
 
 - **With shadcn:** add the theme and components from the registry, for example `npx shadcn@latest add https://blackwoodblake.com/design-system/r/justified-theme.json`. See [Use with shadcn](https://blackwoodblake.com/design-system/get-started/shadcn/).
-- **With an AI coding agent:** add the Claude Code skill or `AGENTS.md`. See [Use with an AI agent](https://blackwoodblake.com/design-system/get-started/ai-agents/).
+- **With an AI coding agent:** add the Claude Code skill or `AGENTS.md`, so the agent builds by the rules. Add the review skill too, and run `/justified-review` to check changed code against every rule: it lists each place that may break one, by file, line and rule id, with how to fix it. A review finds some problems, not all. See [Use with an AI agent](https://blackwoodblake.com/design-system/get-started/ai-agents/).
+- **Where your project decides otherwise:** write it down in `justified.json`, with a reason. The agent skills, the review and the linter all read it and flag an override made against an older major version of a rule. When a rule has been merged into another, the linter names the rule to move the override to. See [Your project's own decisions](adapters/agents/README.md#your-projects-own-decisions).
 - **From npm:** `npm install @blackwoodblake/justified-tokens` for the theme as CSS variables, `@blackwoodblake/justified-patterns` for the rules as data and `@blackwoodblake/justified-agents` for the agent files.
 - **In ESLint:** `npm install --save-dev @blackwoodblake/justified-eslint` flags code that may break a rule, as you write it. See its [README](packages/eslint/README.md).
 - **As data:** every rule is in [rules.json](https://blackwoodblake.com/design-system/patterns/rules.json) and in [llms.txt](https://blackwoodblake.com/design-system/llms.txt).
@@ -67,7 +70,7 @@ Justified is open source, but it does not accept pull requests. Issues are welco
 | `packages/eslint` | `@blackwoodblake/justified-eslint`: ESLint rules that flag code that may break a rule |
 | `packages/test` | `@blackwoodblake/justified-test`: Playwright helpers that check, in the running app, behaviour that may break a rule. Not on npm yet |
 | `adapters/shadcn` | `@blackwoodblake/justified-shadcn`: reference components for shadcn apps |
-| `adapters/agents` | `@blackwoodblake/justified-agents`: the rules as a Claude Code skill and an AGENTS.md |
+| `adapters/agents` | `@blackwoodblake/justified-agents`: the rules as a Claude Code skill, a review skill and an AGENTS.md |
 | `examples` | Storybook with Do and Don't stories, and the live examples on the rule pages |
 | `scripts/` | The checks: verdicts from stances (`check-rules.ts`), copied wording (`similarity.ts`) and private text that must not be published (`check-public.ts`) |
 | `WRITING.md`, `CONTENT.md` | How rule texts are written from sources, and what we may claim |
