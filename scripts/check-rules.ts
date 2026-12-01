@@ -85,6 +85,8 @@ const AREA_LABELS: Record<string, string> = {
   visual: "Colour and motion",
 };
 const SHORT_MAX = 30;
+/** The core is the short list shown first. It stays short, or it stops being one. */
+const CORE_MAX = 20;
 
 const SYSTEMS = {
   wcag: "law",
@@ -108,7 +110,7 @@ const HOW_TO_CHECK_WORDS = 50;
 /** Every key a rule's frontmatter may hold. Anything else is a typo or a field no script reads. */
 const KEYS = [
   "id", "title", "short", "area", "status", "version", "verdict", "judges", "law",
-  "stances", "conflicts_checked", "check", "how_to_check", "changelog",
+  "stances", "conflicts_checked", "check", "how_to_check", "changelog", "core",
 ];
 /** The sections every rule body has (WRITING.md, templates/rule.md). A guideline adds "Our reasons". */
 const SECTIONS = ["Rule", "Why", "Do", "Don't", "Exceptions"];
@@ -284,6 +286,8 @@ type Context = {
   shorts: Map<string, string>;
   /** Each rule's check and the rule ids its text names, for the checks that need every rule. */
   rules: Map<string, { file: string; check: unknown; refs: Set<string> }>;
+  /** Files of the rules marked core: true. */
+  core: string[];
   problems: Problems;
   warnings: Problems;
 };
@@ -473,6 +477,16 @@ function checkRule(file: string, ctx: Context) {
   if (isObj(judges) && (judges.spoken !== derived.spoken || judges.agreeing !== derived.agreeing))
     p(`judges must be { spoken: ${derived.spoken}, agreeing: ${derived.agreeing} } to match the stances`);
 
+  // core: a rule shown first, so it must be settled and decided by the law or the judges
+  if (fm.core !== undefined) {
+    if (fm.core !== true) p("core must be true, or left out");
+    else {
+      ctx.core.push(file);
+      if (fm.status === "proposed") p("a core rule must be decided or stable, not proposed");
+      if (deriveLevel(derived.verdict) === "guideline") p("a guideline cannot be core; the core holds rules only");
+    }
+  }
+
   // level
   if (deriveLevel(derived.verdict) === "guideline") {
     if (!/^## Our reasons$/m.test(body)) p('a guideline (Split or Insufficient evidence) needs an "Our reasons" section');
@@ -531,6 +545,7 @@ async function main() {
     ids: new Map(),
     shorts: new Map(),
     rules: new Map(),
+    core: [],
     problems,
     warnings,
   };
@@ -538,6 +553,8 @@ async function main() {
   for (const file of ruleFiles) checkRule(file, ctx);
   for (const [id, { file, refs }] of ctx.rules)
     for (const ref of refs) if (!ctx.rules.has(ref)) problems.push(`${file}: refers to ${ref}, which is not a rule (${id})`);
+  if (ctx.core.length > CORE_MAX)
+    problems.push(`${ctx.core.length} rules are marked core; keep the core to ${CORE_MAX} at most (WRITING.md)`);
   if (opts.eslint) checkLint(await lintIds(opts.eslint), ctx, notes);
 
   for (const note of notes) console.log(`note: ${note}`);

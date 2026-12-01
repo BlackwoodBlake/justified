@@ -6,6 +6,7 @@ title: Sentence case, says what to do
 short: Two to four words      # for menus such as Storybook's; 30 characters at most, unique
 area: actions                # actions | dialogs | destructive | feedback | forms | keyboard | layout | navigation | states | structure | tables | text | visual
 status: proposed             # proposed | decided | stable
+# core: true                 # only on the short list shown first; a decided rule, never a guideline (WRITING.md)
 version: "1.0.0"
 verdict: unanimous           # requirement | unanimous | majority | split | insufficient-evidence
 judges: { spoken: 3, agreeing: 3 }

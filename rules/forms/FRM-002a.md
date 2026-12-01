@@ -4,6 +4,7 @@ title: Show a field's error as text at the field
 short: Error at the field
 area: forms
 status: decided
+core: true
 version: "1.0.3"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }

@@ -53,6 +53,7 @@ type Rule = {
   check: "lint" | "runtime" | "review" | "manual";
   how_to_check: string[];
   body: string;
+  core?: boolean;
 };
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -112,6 +113,23 @@ const GROUPS: { heading: string; note: string; has: (r: Rule) => boolean }[] = [
     has: (r) => r.level === "guideline",
   },
 ];
+
+/**
+ * The core: a short list of rules shown before all the others. These are the
+ * rules coding agents broke most often in our test runs and that the linter
+ * finds most often in real code. Marked with `core: true` in a rule's frontmatter.
+ */
+const coreRules = rules.filter((r) => r.core);
+const coreSection = (what: string) =>
+  coreRules.length === 0
+    ? ""
+    : `## Start with the core
+
+These ${coreRules.length} rules cover the mistakes coding agents made most often in our tests. Whenever the work has a situation one of them covers, read its full rule before you write the code. ${what}
+
+${coreRules.map((r) => `- **${r.id}** ${r.short}`).join("\n")}
+
+`;
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const nRules = rules.filter((r) => r.level === "rule").length;
@@ -219,7 +237,7 @@ const agents = `# Justified behaviour rules
 
 ${intro(`Before you write or review code that an entry covers, read its full rule at the link after it: Why, Do, Don't and Exceptions. Apply the exceptions only as written.`)}
 
-${list((r) => `${SITE}/agents/rules/${file(r)}`)}
+${coreSection("Every entry below still applies; the core is where to start.")}${list((r) => `${SITE}/agents/rules/${file(r)}`)}
 
 ${licence}
 `;
@@ -228,7 +246,7 @@ const full = `# Justified behaviour rules
 
 ${intro("Each entry is followed further down by its full rule: Why, Do, Don't and Exceptions. Apply the exceptions only as written.")}
 
-${list((r) => `#${r.id.toLowerCase()}`)}
+${coreSection("Every entry below still applies; the core is where to start.")}${list((r) => `#${r.id.toLowerCase()}`)}
 
 ${rules.map((r) => `<a id="${r.id.toLowerCase()}"></a>\n\n## ${r.id} ${r.title}\n\n${levelName(r)}. Verdict: ${verdict(r)}. Status: ${r.status}. Version: ${ruleVersion(r)}. ${page(r)}\n\n${demote(r.body)}\n\n${howToCheck(r, "###")}`).join("\n\n")}
 
@@ -471,7 +489,7 @@ description: Behaviour rules from Justified by Blackwood & Blake for shadcn apps
 
 ${compactIntro(`\`rules/<id>.md\` next to this file, with the id in lower case, such as \`rules/frm-002a.md\` for FRM-002a, or, if that folder was not installed, ${SITE}/agents/rules/frm-002a.md.`, "- To review a change or a folder against every rule, use the `justified-review` skill if it is installed.\n")}
 
-${byArea}
+${coreSection("Every line below still applies; the core is where to start.")}${byArea}
 
 ${licence}
 `;
@@ -480,7 +498,7 @@ const compactAgents = `# Justified behaviour rules
 
 ${compactIntro(`${SITE}/agents/rules/<id>.md, with the id in lower case, such as ${SITE}/agents/rules/frm-002a.md for FRM-002a.`)}
 
-${byArea}
+${coreSection("Every line below still applies; the core is where to start.")}${byArea}
 
 ${licence}
 `;

@@ -4,6 +4,7 @@ title: Let text grow to 200 percent without losing content or function
 short: Resize text to 200%
 area: layout
 status: decided
+core: true
 version: "1.0.0"
 verdict: requirement
 judges: { spoken: 2, agreeing: 2 }

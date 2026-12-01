@@ -4,6 +4,7 @@ title: Make destructive actions reversible, and offer Undo instead of asking fir
 short: Undo over asking
 area: destructive
 status: decided
+core: true
 version: "1.0.6"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }

@@ -4,6 +4,7 @@ title: Mark text that heads a part of the view as a heading in code
 short: Headings in code
 area: structure
 status: decided
+core: true
 version: "1.0.0"
 verdict: requirement
 judges: { spoken: 3, agreeing: 3 }
