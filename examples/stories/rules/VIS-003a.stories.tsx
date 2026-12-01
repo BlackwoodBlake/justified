@@ -61,3 +61,51 @@ export const Example4: Story = {
     );
   },
 };
+
+export const Example5: Story = {
+  name: "Do: An underlined link in a paragraph",
+  render: () => {
+    const e = VIS003a.examples[4];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example6: Story = {
+  name: "Don't: A link with only its colour",
+  render: () => {
+    const e = VIS003a.examples[5];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example7: Story = {
+  name: "Do: An underlined link in help text",
+  render: () => {
+    const e = VIS003a.examples[6];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example8: Story = {
+  name: "Don't: An underline only on hover",
+  render: () => {
+    const e = VIS003a.examples[7];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};

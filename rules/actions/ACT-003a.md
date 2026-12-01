@@ -4,7 +4,7 @@ title: Put the confirming button last when a dialog's action buttons sit side by
 short: Confirm button last
 area: actions
 status: decided
-version: "1.0.3"
+version: "1.0.4"
 verdict: unanimous
 judges: { spoken: 3, agreeing: 3 }
 law: []
@@ -22,6 +22,9 @@ how_to_check:
   - 'A dialog footer, or a row inside it, with `flex-row-reverse`, `sm:flex-row-reverse` or `order-*` classes that show the confirming button before Cancel, or `justify-start` on a side-by-side row that leaves it away from the trailing end. Leave alone stacked buttons and buttons that fill the row (see Exceptions).'
   - 'In a multi-step dialog, step buttons such as "Back" and "Next" that are split apart, or with the forward one not last. Leave alone a way out that stands alone at the leading edge (see Exceptions).'
 changelog:
+  - version: "1.0.4"
+    date: 2026-12-01
+    note: Points to DLG-004, which now holds DLG-005.
   - version: "1.0.3"
     date: 2026-11-27
     note: Stacked buttons and CSS reordering are left to LAY-002 instead of being checked here.
@@ -52,7 +55,7 @@ People learn where the answer to a dialog lives. After a few dialogs, the hand a
 - A dialog with a single button, such as *Done* after a short notice, places it at the trailing end.
 - In an Arabic or Hebrew interface the whole row mirrors: *Cancel* on the right, the confirming button on the left. Use logical alignment, such as `justify-content: flex-end` in a row that follows the page direction, so the mirroring happens without extra code.
 - Write *Cancel* before the confirming button in the code too, so the order screen readers and the keyboard follow matches the order on screen, as LAY-002 asks. Focus in a destructive confirmation still starts on *Cancel*, as DLG-004 says; being last does not make the confirming button the default.
-- If one button is emphasised, it is the trailing one, as ACT-002a allows. In a destructive confirmation the destructive button takes that trailing place, styled as DLG-005 describes.
+- If one button is emphasised, it is the trailing one, as ACT-002a allows. In a destructive confirmation the destructive button takes that trailing place, styled as DLG-004 describes.
 - If you use shadcn's `DialogFooter` or `AlertDialogFooter`, write *Cancel* before the confirming button, and check in your own build that the buttons are not shown in reverse when they stack on a narrow screen, since that would break LAY-002 and DLG-004.
 
 ## Don't

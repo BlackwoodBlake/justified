@@ -4,7 +4,7 @@ title: Ask before an action only when it cannot be reversed or a mistake would c
 short: When to ask first
 area: destructive
 status: decided
-version: "1.0.4"
+version: "1.0.5"
 verdict: unanimous
 judges: { spoken: 3, agreeing: 3 }
 law:
@@ -26,6 +26,9 @@ how_to_check:
   - 'A question before a routine step that can be switched back, such as hiding a column, changing a setting or archiving, or before a chat message, comment or reaction.'
   - 'A payment or legal step treated as reversible because a short-lived *Undo* shows, or a bulk step whose *Undo* brings back only part of what has value. Leave alone closing a dialog with unsaved input.'
 changelog:
+  - version: "1.0.5"
+    date: 2026-12-01
+    note: Points to DLG-004, which now holds DLG-005.
   - version: "1.0.4"
     date: 2026-11-26
     note: The exception for unsaved input now also covers pages and names FRM-004c and FRM-004d.
@@ -69,7 +72,7 @@ A way back that is slow, costly or uncertain counts as no way back in the first 
 - Archive a project at once when *Archive* brings it back with one click. Show a message with *Undo* instead of a question, as DST-001a says.
 - Remove the tag *Draft* from twelve files at once when *Undo* puts it back on all twelve.
 - Reset a dashboard to its default layout without a question, even though people seldom do it, when *Undo* brings back the old layout.
-- When you do ask, word the question and the buttons as DLG-003 says, place focus as DLG-004 says, and style the action as DLG-005 says. If the step is started inside a dialog, the question follows DLG-002.
+- When you do ask, word the question and the buttons as DLG-003 says, and place focus and style the action as DLG-004 says. If the step is started inside a dialog, the question follows DLG-002.
 
 ## Don't
 

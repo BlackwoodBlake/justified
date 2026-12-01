@@ -2,7 +2,7 @@
  * input-value-helpers.js: reading what kind of value a text field takes, for
  * justified/input-type-matches-value (FRM-014), justified/digit-field-keypad
  * (FRM-014a), justified/digit-string-not-number (FRM-014b) and
- * justified/separators-accepted (FRM-017a).
+ * justified/separators-accepted (FRM-017).
  *
  * A field's kind comes from what the code states: its `autoComplete`
  * value, its written-out label, and the Zod schema entry its form field

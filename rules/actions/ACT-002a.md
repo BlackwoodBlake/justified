@@ -4,7 +4,7 @@ title: Give at most one button in a group the most emphasised style
 short: One emphasised per group
 area: actions
 status: decided
-version: "1.0.3"
+version: "1.0.4"
 verdict: unanimous
 judges: { spoken: 3, agreeing: 3 }
 law: []
@@ -21,6 +21,9 @@ how_to_check:
   - '`variant="destructive"` on a remove action beside a `variant="default"` save action in the same row, such as "Delete contact" next to "Save contact".'
   - 'A "Cancel" button that is the one filled button in a confirmation, such as a `Button` with no `variant` inside `DialogClose`, while the main action is quieter. Ask whether backing out is really what most people want there. A row with no emphasised button is fine.'
 changelog:
+  - version: "1.0.4"
+    date: 2026-12-01
+    note: Points to DLG-004, which now holds DLG-005.
   - version: "1.0.3"
     date: 2026-11-26
     note: Points to FRM-015 for what Enter does in a form.
@@ -48,7 +51,7 @@ A filled button tells the eye where to go first. When two buttons in the same ro
 - A form *Book an appointment* ends with *Book appointment* in `variant="default"` and *Cancel* in `variant="outline"`.
 - A dialog *Rename folder* has *Save name* in `variant="default"` and *Cancel* in `variant="ghost"`.
 - A card *Monthly report, October* has *Open report* in `variant="secondary"` and *Download PDF* in `variant="ghost"`. Neither uses the most emphasised style.
-- A confirmation "Delete the project Autumn 2026?" has *Delete project* in `variant="destructive"` and *Cancel* in `variant="outline"`. The red button is that dialog's one emphasised button, as DLG-005 says.
+- A confirmation "Delete the project Autumn 2026?" has *Delete project* in `variant="destructive"` and *Cancel* in `variant="outline"`. The red button is that dialog's one emphasised button, as DLG-004 says.
 - A form *Edit contact* has *Save contact* in `variant="default"`. *Delete contact* sits in the same row in `variant="outline"`, with a label that names what it removes. Pressing it removes the contact at once and offers *Undo*, with no question, as DST-001a says.
 - A sheet asks "Which copy do you want to keep?" with *Keep the new one* and *Keep the old one*. Neither is clearly the main choice, so both use `variant="outline"`.
 

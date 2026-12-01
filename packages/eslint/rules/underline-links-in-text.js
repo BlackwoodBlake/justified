@@ -1,5 +1,5 @@
 /**
- * justified/underline-links-in-text, for VIS-003b (a rule): a link in
+ * justified/underline-links-in-text, for VIS-003a (a rule): a link in
  * running text stands out from the words around it at rest by more than
  * colour, such as by an underline.
  *
@@ -158,7 +158,7 @@ function cueFromParent(element) {
 
 /**
  * Whether a link's own classes draw it as a button at rest: a fill or a
- * full border, with padding on the sides. VIS-003b leaves such links out.
+ * full border, with padding on the sides. VIS-003a leaves such links out.
  * @param {string} classes
  */
 function looksLikeButton(classes) {
@@ -205,7 +205,7 @@ function isMapping(object) {
 }
 
 export default defineRule({
-  id: "VIS-003b",
+  id: "VIS-003a",
   level: "rule",
   verdict: "Requirement",
   description:

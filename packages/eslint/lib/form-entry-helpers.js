@@ -1,7 +1,7 @@
 /**
  * form-entry-helpers.js: reading forms, fields and their handlers, for
  * justified/enter-sends-form (FRM-015), justified/fields-take-paste
- * (FRM-017) and justified/limit-reached-in-words (FRM-017c).
+ * (FRM-017) and justified/limit-reached-in-words (FRM-017).
  *
  * Like `jsx.js`, each helper answers only what it can see for certain and
  * returns `undefined` when it cannot tell, so the rule stays quiet.

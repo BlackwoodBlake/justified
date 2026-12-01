@@ -227,7 +227,7 @@ const ITEMS: Item[] = [
     name: "alert-dialog",
     title: "Alert dialog",
     description:
-      "A confirmation that starts on Cancel, always has Cancel and names its action, with a destructive style for steps that destroy (DLG-003, DLG-004, DLG-005).",
+      "A confirmation that starts on Cancel, always has Cancel and names its action, with a destructive style for steps that destroy (DLG-003, DLG-004).",
     deps: ["@radix-ui/react-alert-dialog"],
     internal: ["button", "justified-styles", "justified-dialog-focus"],
     file: "src/components/alert-dialog.tsx",

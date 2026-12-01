@@ -73,3 +73,63 @@ export const Example5: Story = {
     );
   },
 };
+
+export const Example6: Story = {
+  name: "Do: Wait first, then the answer",
+  render: () => {
+    const e = STA002a.examples[5];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example7: Story = {
+  name: "Don't: “Nothing” drawn before the reply",
+  render: () => {
+    const e = STA002a.examples[6];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example8: Story = {
+  name: "Don't: A failure shown as an empty list",
+  render: () => {
+    const e = STA002a.examples[7];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example9: Story = {
+  name: "Do: Old rows stay, dimmed, until the new ones arrive",
+  render: () => {
+    const e = STA002a.examples[8];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example10: Story = {
+  name: "Don't: Rows cleared as soon as the filter changes",
+  render: () => {
+    const e = STA002a.examples[9];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};

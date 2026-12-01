@@ -8,7 +8,7 @@ const lesson = (link) =>
 
 run("underline-links-in-text", rule, {
   valid: [
-    // The Do in examples/rules/VIS-003b.tsx.
+    // The Do in examples/rules/link-text-demo.tsx.
     lesson(
       `<a href="#worksheet" className="text-primary underline underline-offset-4 hover:decoration-2">Download the worksheet</a>`,
     ),
@@ -60,7 +60,7 @@ run("underline-links-in-text", rule, {
     `export const letters = { a: () => <a href="/x" className="text-primary">x</a> };`,
   ],
   invalid: [
-    // The Don'ts in examples/rules/VIS-003b.tsx, written as real links.
+    // The Don'ts in examples/rules/link-text-demo.tsx, written as real links.
     {
       code: lesson(`<a href="#worksheet" className="text-primary">Download the worksheet</a>`),
       errors: [{ messageId: "colourOnly" }],

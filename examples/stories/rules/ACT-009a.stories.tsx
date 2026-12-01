@@ -5,7 +5,7 @@ import { ACT009a } from "../../rules/ACT-009a";
 
 /* The live examples for ACT-009a, as on its rule page. */
 const meta = {
-  title: "Rules/Actions/ACT-009a Links to go somewhere",
+  title: "Rules/Actions/ACT-009a Link or button by job",
   parameters: { layout: "padded" },
 } satisfies Meta;
 
@@ -54,6 +54,54 @@ export const Example4: Story = {
   name: "Don't: Page numbers that call router.push",
   render: () => {
     const e = ACT009a.examples[3];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example5: Story = {
+  name: "Do: Acting in place is a button that looks like a link",
+  render: () => {
+    const e = ACT009a.examples[4];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example6: Story = {
+  name: "Don't: Links to # whose click is cancelled",
+  render: () => {
+    const e = ACT009a.examples[5];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example7: Story = {
+  name: "Do: A jump on the same page is a link",
+  render: () => {
+    const e = ACT009a.examples[6];
+    return (
+      <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
+        <e.Demo />
+      </ExampleFrame>
+    );
+  },
+};
+
+export const Example8: Story = {
+  name: "Don't: href=\"#\" when the script does not cancel",
+  render: () => {
+    const e = ACT009a.examples[7];
     return (
       <ExampleFrame kind={e.kind} title={e.title} caption={e.caption}>
         <e.Demo />

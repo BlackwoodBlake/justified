@@ -110,7 +110,7 @@ const HOW_TO_CHECK_WORDS = 50;
 /** Every key a rule's frontmatter may hold. Anything else is a typo or a field no script reads. */
 const KEYS = [
   "id", "title", "short", "area", "status", "version", "verdict", "judges", "law",
-  "stances", "conflicts_checked", "check", "how_to_check", "changelog", "core",
+  "stances", "conflicts_checked", "check", "how_to_check", "changelog", "core", "replaces",
 ];
 /** The sections every rule body has (WRITING.md, templates/rule.md). A guideline adds "Our reasons". */
 const SECTIONS = ["Rule", "Why", "Do", "Don't", "Exceptions"];
@@ -288,6 +288,8 @@ type Context = {
   rules: Map<string, { file: string; check: unknown; refs: Set<string> }>;
   /** Files of the rules marked core: true. */
   core: string[];
+  /** Retired ids a rule took in (`replaces`), with the file that names each. */
+  replaced: Map<string, string>;
   problems: Problems;
   warnings: Problems;
 };
@@ -300,7 +302,7 @@ type Context = {
  */
 function references(fm: Obj, text: string, own: string): Set<string> {
   const body = text.replace(/^---\n[\s\S]*?\n---\n/, "").replace(/^```[\s\S]*?^```/gm, "");
-  const values = JSON.stringify({ ...fm, changelog: undefined });
+  const values = JSON.stringify({ ...fm, changelog: undefined, replaces: undefined });
   const refs = new Set<string>();
   for (const m of `${values}\n${body}`.matchAll(RULE_REF)) if (m[1] in AREAS && m[0] !== own) refs.add(m[0]);
   return refs;
@@ -487,6 +489,17 @@ function checkRule(file: string, ctx: Context) {
     }
   }
 
+  // replaces: ids of retired rules this one took in, so links and overrides can follow
+  if (fm.replaces !== undefined) {
+    if (!Array.isArray(fm.replaces) || fm.replaces.length === 0) p("replaces must list one or more ids, or be left out");
+    else
+      for (const old of fm.replaces) {
+        if (!isText(old) || !new RegExp(`^${RULE_REF.source}$`).test(old)) p(`replaces: "${old}" is not a rule id`);
+        else if (ctx.replaced.has(old)) p(`replaces: ${old} is already replaced in ${ctx.replaced.get(old)}`);
+        else ctx.replaced.set(old, file);
+      }
+  }
+
   // level
   if (deriveLevel(derived.verdict) === "guideline") {
     if (!/^## Our reasons$/m.test(body)) p('a guideline (Split or Insufficient evidence) needs an "Our reasons" section');
@@ -546,6 +559,7 @@ async function main() {
     shorts: new Map(),
     rules: new Map(),
     core: [],
+    replaced: new Map(),
     problems,
     warnings,
   };
@@ -553,6 +567,8 @@ async function main() {
   for (const file of ruleFiles) checkRule(file, ctx);
   for (const [id, { file, refs }] of ctx.rules)
     for (const ref of refs) if (!ctx.rules.has(ref)) problems.push(`${file}: refers to ${ref}, which is not a rule (${id})`);
+  for (const [old, file] of ctx.replaced)
+    if (ctx.rules.has(old)) problems.push(`${file}: replaces ${old}, which is still a rule; a replaced id is retired`);
   if (ctx.core.length > CORE_MAX)
     problems.push(`${ctx.core.length} rules are marked core; keep the core to ${CORE_MAX} at most (WRITING.md)`);
   if (opts.eslint) checkLint(await lintIds(opts.eslint), ctx, notes);

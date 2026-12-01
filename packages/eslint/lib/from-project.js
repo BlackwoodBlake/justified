@@ -172,7 +172,10 @@ export function createFromProject(plugin) {
 
       const info = known.get(entry.id);
       if (!info) {
-        const message = `${label}: ${where}: "${entry.id}" is not a Justified id`;
+        const heir = ids.find((other) => other.replaces?.includes(entry.id));
+        const message = heir
+          ? `${label}: ${where}: ${entry.id} was merged into ${heir.id}; move the override to ${heir.id}, with "lint_rules" if it should cover only part of it`
+          : `${label}: ${where}: "${entry.id}" is not a Justified id`;
         if (strict) throw new Error(message);
         return warn(`${message}; it is ignored.`);
       }

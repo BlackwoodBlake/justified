@@ -22,7 +22,7 @@ import { Toast, ToastRegion } from "./toast";
  * any other step.
  *
  *   - Do: the March readings are stored nowhere else, so deleting them asks
- *     first, in the system's AlertDialog (DLG-003 to DLG-005).
+ *     first, in the system's AlertDialog (DLG-003, DLG-004).
  *   - Do: resetting a dashboard's layout runs at once. The tiles move back to
  *     the default order, and a message with Undo brings back the old order
  *     (DST-001a). The scene starts just after a reset, with the message showing.

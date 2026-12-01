@@ -159,6 +159,12 @@ describe("fromProject unknown ids", () => {
   it("throws with strict", () => {
     assert.throws(() => load(withOverrides([entry("ZZZ-999")]), { strict: true }), /ZZZ-999.*not a Justified id/);
   });
+
+  it("names the rule a merged id now lives in, and ignores the override", () => {
+    const { configs, warnings } = load(withOverrides([entry("DLG-005")]));
+    assert.equal(configs.length, 1);
+    assert.match(warnings[0], /DLG-005 was merged into DLG-004; move the override to DLG-004/);
+  });
 });
 
 describe("fromProject malformed files", () => {

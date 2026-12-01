@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 /*
- * Small pieces shared by the examples for STA-002a, STA-002b and STA-003.
+ * Small pieces shared by the examples for STA-002a and STA-003.
  * For the examples only. They are not components of the system.
  *
  *   Spinner        a small working sign, still when reduced motion is asked for.

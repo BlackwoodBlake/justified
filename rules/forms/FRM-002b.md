@@ -4,7 +4,7 @@ title: Show a field's error when the person leaves the field or sends the form, 
 short: When errors show
 area: forms
 status: decided
-version: "1.0.5"
+version: "1.0.6"
 verdict: unanimous
 judges: { spoken: 2, agreeing: 2 }
 law:
@@ -31,6 +31,9 @@ how_to_check:
   - 'An `onChange` handler that calls `setError`, `trigger()` or a zod `safeParse` and sets a new error, rather than only clearing an error already shown.'
   - 'A check only the server can make, such as an address lookup, called from `onChange` or a debounced effect on the value instead of on blur or send.'
 changelog:
+  - version: "1.0.6"
+    date: 2026-12-01
+    note: Points to FRM-017, which now holds FRM-017c.
   - version: "1.0.5"
     date: 2026-11-27
     note: Leaves where focus goes when an error shows to FRM-011 instead of listing it as a Don't.
@@ -83,4 +86,4 @@ When a short form keeps its send button unavailable until required input is in, 
 
 Moving from a field to Cancel or the close control in a modal form holds back that field's check until focus moves on to something else, as FRM-003 describes.
 
-A free-text field's count, and the words it shows at its length limit while people type, are not errors under this rule; they are the guidelines FRM-017b and FRM-017c. An error for text that is too long still waits until the person leaves the field or sends the form.
+A free-text field's count, and the words it shows at its length limit while people type, are not errors under this rule; they are the guidelines FRM-017b and FRM-017. An error for text that is too long still waits until the person leaves the field or sends the form.

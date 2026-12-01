@@ -36,7 +36,7 @@
  *   - An error set inside a `catch` or after an `await`, which comes from a
  *     request, such as a search that fails, not from a check of the value;
  *     a state named for a limit, count, remaining or length, which holds a
- *     limit message (FRM-017c), not an error; and `setError` with an empty
+ *     limit message (FRM-017), not an error; and `setError` with an empty
  *     `message`, which clears one.
  */
 import { defineRule } from "../lib/define-rule.js";
@@ -48,7 +48,7 @@ const TEXT_TYPES = new Set(["text", "email", "tel", "url", "search", "password",
 const CHANGE_HANDLERS = new Set(["onChange", "onInput"]);
 const FUNCTIONS = new Set(["FunctionExpression", "ArrowFunctionExpression", "FunctionDeclaration"]);
 const ERROR_STATE = /error/i;
-/** A state about a length limit is a count, not an error message (FRM-017c). */
+/** A state about a length limit is a count, not an error message (FRM-017). */
 const NOT_ERROR_STATE = /limit|count|remaining|length/i;
 
 export default defineRule({

@@ -95,6 +95,18 @@ Templates for each file are in `templates/`.
   guideline, and `npm run check` stops more than 20. Marking or
   unmarking a rule changes no version, because what the rule asks stays
   the same.
+- **Merging rules.** Two texts may become one only when the merged
+  text keeps one verdict without borrowing: every judge who counts
+  toward it holds the same stance on all of it. A judge who spoke to one
+  part only may stay in the stances only when the verdict is still
+  Insufficient evidence, and "Our reasons" then says which part that
+  judge and each such witness spoke to. Otherwise the texts stay apart,
+  as *Rules and guidelines* says. Merge
+  when the texts repeat each other, so the merged one asks for less to
+  be remembered, not only to have fewer ids. The text that stays keeps
+  its id, takes a major version, and lists the retired ids under
+  `replaces`, so a project's overrides and old links can be pointed to
+  it. A retired id is never used again.
 - **Review report.** Approved, or a list of changes, after the checks
   under *Check before merging*.
 

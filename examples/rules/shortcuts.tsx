@@ -1,7 +1,7 @@
 import { useState, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
 
 /*
- * Helpers for the keyboard shortcut examples (KBD-003, KBD-003a, KBD-003b).
+ * Helpers for the keyboard shortcut examples (KBD-003, KBD-003a).
  *
  * Many examples share one page, so no shortcut here listens on the document or
  * the window. Each example is a small "page" drawn inside its frame: a region

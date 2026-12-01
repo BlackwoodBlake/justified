@@ -4,7 +4,7 @@ import { Outcome, useSay } from "./dialog";
 import { nameOf } from "./readout";
 
 /*
- * Helpers for ACT-009, ACT-009a and ACT-009b: what a control is called in
+ * Helpers for ACT-009 and ACT-009a: what a control is called in
  * code, and where a link would go.
  *
  *   - Scene wraps one example. A plain click on a real link is stopped, so

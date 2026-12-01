@@ -2,7 +2,7 @@ import { useRef, useState, type ClipboardEvent } from "react";
 
 /*
  * What the paste readouts say about the last paste into a field, for the
- * Don'ts of FRM-017, FRM-017a and FRM-017c that write their field out in the
+ * Don'ts of FRM-017 that write their field out in the
  * rule file. For the examples only; not a component of the system.
  *
  * The hook only watches. It never cancels or changes a paste, so the field

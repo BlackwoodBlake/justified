@@ -54,6 +54,7 @@ type Rule = {
   how_to_check: string[];
   body: string;
   core?: boolean;
+  replaces?: string[];
 };
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));

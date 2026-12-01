@@ -4,7 +4,7 @@ title: Put a string of digits that is not a quantity in a text input, never a nu
 short: Digit strings as text
 area: forms
 status: decided
-version: "1.0.0"
+version: "1.0.1"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }
 law: []
@@ -20,6 +20,9 @@ how_to_check:
   - '`type="number"` on an `<Input>` with `autoComplete="one-time-code"`, `cc-number`, `cc-csc`, `tel`, `tel-national` or `postal-code`.'
   - '`type="number"` on a field labelled as a code, PIN, card, account, member, customer or order number, phone number or postcode, also when classes such as `[appearance:textfield]` hide its spinner.'
 changelog:
+  - version: "1.0.1"
+    date: 2026-12-01
+    note: Points to FRM-017, which now holds FRM-017a.
   - version: "1.0.0"
     date: 2026-11-26
     note: First version.
@@ -44,7 +47,7 @@ Fewer than two judges have spoken about which input a string of digits belongs i
 
 ## Do
 
-- On a gym's payment page, *Card number*, *Security code* and *Membership number* are text inputs, with the `autocomplete` values from FRM-007. Check each value as a string, for example with `z.string().regex(/^\d{10}$/)` on the value with spaces removed, as the guideline FRM-017a describes, so leading zeros stay.
+- On a gym's payment page, *Card number*, *Security code* and *Membership number* are text inputs, with the `autocomplete` values from FRM-007. Check each value as a string, for example with `z.string().regex(/^\d{10}$/)` on the value with spaces removed, as the guideline FRM-017 describes, so leading zeros stay.
 - Get the digit keypad from `inputMode="numeric"`, as FRM-014a describes, not from the number type.
 - *Mobile number* is `type="tel"`, as FRM-014 says, and keeps the spaces and the plus sign the person typed.
 - A one-time code on sign-in is a text input, so a pasted "482 913" goes in and the spaces can be stripped; FRM-008 covers the paste.

@@ -7,7 +7,7 @@ import type { RuleExamples } from "./frame";
  *
  * All three examples ask before 340 receipts are erased for good, which is
  * the kind of step DST-001b says to ask about. The title, the description,
- * the red style (DLG-005) and the first focus (DLG-004) stay the same; only
+ * the red style and the first focus (DLG-004) stay the same; only
  * the buttons change.
  */
 
