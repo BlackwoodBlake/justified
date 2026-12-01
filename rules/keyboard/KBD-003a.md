@@ -48,7 +48,7 @@ A keyboard shortcut the product adds includes Ctrl, Alt, Cmd or Shift by default
 
 A key that types a character also arrives when someone types in the wrong place, brushes the keyboard or speaks to a speech input program that turns words into key presses. A shortcut that needs Ctrl, Alt or Cmd cannot fire that way, so it is safe from the start, without asking anyone to find a setting first. And a shortcut nobody knows about helps nobody: people learn keys where the command lives or in one list they can return to, which matters most to those who lean on the keyboard all day.
 
-[WCAG 2.2, 2.1.4 Character Key Shortcuts](https://www.w3.org/TR/WCAG22/#character-key-shortcuts) asks less. It allows a single-key shortcut on from the start, if it can be turned off, changed or is bound to focus. That floor is KBD-003, a Requirement, and where both apply KBD-003 comes first. This rule raises it on the judges' verdict, not the law's. The two never pull apart: a product that follows this rule follows KBD-003 too, as long as single-key shortcuts a person turned on can be turned off again. Shift is not a modifier in these texts: Shift+N meets this rule's default but still types a character, so KBD-003 asks for a way out. No Level A or AA criterion asks that shortcuts be made known; [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard) is met by the visible control that KBD-001 asks for.
+[WCAG 2.2, 2.1.4 Character Key Shortcuts](https://www.w3.org/TR/WCAG22/#character-key-shortcuts) asks less. It allows a single-key shortcut on from the start, if it can be turned off, changed or is bound to focus. That floor is KBD-003, a Requirement, and where both apply KBD-003 comes first. This rule raises it on the judges' verdict, not the law's. The two never pull apart: a product that follows this rule follows KBD-003 too, as long as single-key shortcuts a person turned on can be turned off again. Shift is not a modifier in these texts: Shift+N meets this rule's default but still types a character, so KBD-003 asks for a way out. No Level A or AA criterion asks that shortcuts be made known; [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard) is met by the visible control that KBD-001 asks for. NN/g, an expert witness who does not vote, speaks to finding shortcuts only.
 
 ## Do
 
@@ -73,7 +73,7 @@ A key that types a character also arrives when someone types in the wrong place,
 
 ## Exceptions
 
-- **Keys bound to focus.** Typeahead in a `Select` or listbox, letter keys in an open `DropdownMenu`, `j` and `k` on a list's own `onKeyDown` or on a `useHotkeys` whose ref is attached to the list, and single-key tools on a drawing canvas that has focus are not page-wide shortcuts. They may be single keys.
+- **Keys bound to focus.** Letter keys in an open `DropdownMenu`, `j` and `k` on a list's own `onKeyDown` or on a `useHotkeys` whose ref is attached to the list, and single-key tools on a drawing canvas that has focus are not page-wide shortcuts. They may be single keys.
 - **Keys that are not the product's.** The browser's, the operating system's and the screen reader's own keys need no listing.
-- **The standard keys of a control.** Escape in a dialog, the arrow keys in a menu and Enter in a form come with the control and are not shortcuts the product adds.
+- **The standard keys of a control.** Escape in a dialog, the arrow keys in a menu, Enter in a form and typeahead in a `Select` or listbox come with the control and are not shortcuts the product adds.
 - **Neighbouring rules.** A shortcut is always an extra beside a visible control (KBD-001). The legal floor for character keys is KBD-003; listing a single-key shortcut does not replace its way out.

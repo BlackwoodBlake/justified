@@ -531,7 +531,7 @@
   {
     "id": "FRM-017",
     "short": "Take what people paste",
-    "title": "Let every text field take what people paste or type, separators included, and never cut text in silence",
+    "title": "Let every text field take a pasted value, accept separators in numbers and codes, and never cut text in silence",
     "level": "guideline",
     "verdict": "Insufficient evidence (1 of 3 judges spoke)",
     "version": "2.0.0",

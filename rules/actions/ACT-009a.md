@@ -26,10 +26,10 @@ replaces: [ACT-009b]
 conflicts_checked: 2026-12-01
 check: lint
 how_to_check:
-  - 'A `Button` without `asChild` and not `variant="link"`, or a `<button>`, whose `onClick` does nothing but call `router.push`, `navigate()`, `window.open` or set `window.location`. Leave alone one that saves, sends, deletes or signs out before it moves on.'
+  - 'A `Button` without `asChild` and not `variant="link"`, or a `<button>`, whose `onClick` does nothing but call `router.push`, `navigate()`, `window.open` or set `window.location`. Leave alone one that saves, sends, deletes or signs out, or sends typed input such as *Search*, before it moves on.'
   - 'A `DropdownMenuItem`, `SidebarMenuButton`, pagination, breadcrumb or route tab built as a button whose handler only changes the address. Leave alone Radix `Tabs` that only mirror the open tab in a search param.'
   - 'An `<a>` or `Link` with `href="#"`, `href=""` or `href="javascript:void(0)"` and an `onClick`. Leave alone `href="#section"` that jumps to a part of the page, and a handler that only scrolls to the top.'
-  - 'An `onClick` on an `<a href>` or `Link` that calls `preventDefault()` and then acts in place instead of going to the address. Leave alone a modifier-key check or a handler that then goes to the same address.'
+  - 'An `onClick` on an `<a href>` or `Link` that calls `preventDefault()` and then acts in place instead of going to the address. Leave alone a modifier-key check, a handler that then goes to the same address, or a smooth scroll to the `#section` it links to.'
   - 'A `DialogTrigger`, `AlertDialogTrigger`, `SheetTrigger`, `DropdownMenuTrigger`, `PopoverTrigger` or `CollapsibleTrigger` with `asChild` around an `<a>` or `Link`.'
 changelog:
   - version: "2.0.0"
@@ -48,7 +48,7 @@ Build a control by its job, not its look. One that only takes people to another 
 
 A link and a button are announced differently, and people act on what they hear: a link takes them away, a button does something where they are. Each also brings its own tools. A link can be opened in a new tab, copied, previewed in the status bar and found in a screen reader's list of links. A button takes Enter and Space and carries the states a menu, a toggle or a disclosure needs. A button that calls `router.push` loses what links give, and an `<a href="#">` that opens a dialog promises a new place, puts `#` in the address and jumps to the top if its script fails.
 
-[WCAG 2.2, 4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value) asks that a control's role can be read, and its Understanding text says an element given a job other than its usual one needs extra care. [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard) is met by an anchor's Enter alone; it supports the button half only in that a button also takes Space, the key people expect. Neither names a failure for a control built as the other element, so this is a guideline. A control that has no role at all, or something shown as a link that navigates, is ACT-009, a requirement.
+[WCAG 2.2, 4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value) asks that a control's role can be read, and its Understanding text says an element given a job other than its usual one needs extra care. [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard) is met by an anchor's Enter alone; it supports the button half only in that a button also takes Space, the key people expect, which is our own advice. Neither names a failure for a control built as the other element, so this is a guideline. A control that has no role at all, or something shown as a link that navigates, is ACT-009, a requirement.
 
 ## Our reasons
 

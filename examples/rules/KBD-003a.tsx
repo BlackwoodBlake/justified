@@ -667,7 +667,7 @@ export const KBD003a: RuleExamples = {
         <>
           The switch exists, but it starts on. Click inside the frame, then press <Kbd>n</Kbd>: a new invoice starts
           before anyone chose anything. Turning the switch off works, so this meets KBD-003, but the default is a single
-          key, which KBD-003a does not accept.
+          key, which this rule does not accept.
         </>
       ),
       Demo: SingleKeysOn,
