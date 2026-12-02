@@ -9,7 +9,13 @@
  *   - `mode: "onBlur"` or `"onTouched"`: an error on a field that was only
  *     tabbed past; `onTouched` then also shows new errors while typing.
  *   - `reValidateMode: "onBlur"` or `"onSubmit"`: a fixed value keeps its
- *     error until the field is left or the form sent again.
+ *     error until the field is left or the form sent again, unless the file
+ *     calls `trigger()` from a change handler (an `onChange` or `onInput`
+ *     attribute or property). That is the way to keep the rule in full:
+ *     the default mode, a check on blur when the field was changed, a
+ *     recheck on change when it shows an error, and `reValidateMode:
+ *     "onSubmit"` so that, after a send, react-hook-form adds no new error
+ *     while the person types.
  *
  * Also flags an `onChange` or `onInput` handler on a text field (`input`,
  * `Input`, `textarea` or `Textarea`) that sets a new error message while
@@ -46,6 +52,9 @@ const TYPING = new Set(["onChange", "all"]);
 const TEXT_FIELDS = new Set(["input", "Input", "textarea", "Textarea"]);
 const TEXT_TYPES = new Set(["text", "email", "tel", "url", "search", "password", "number"]);
 const CHANGE_HANDLERS = new Set(["onChange", "onInput"]);
+/** How to keep the rule with react-hook-form, shared by the mode messages. */
+const RECIPE =
+  'Leave mode at its default ("onSubmit"). On blur, check the field only when it was changed (if (getFieldState(name).isDirty) trigger(name)); on change, recheck it only when it already shows an error (if (getFieldState(name).error) trigger(name)), so a fixed value loses its error at once. A check on blur alone keeps a fixed error until the form is sent.';
 const FUNCTIONS = new Set(["FunctionExpression", "ArrowFunctionExpression", "FunctionDeclaration"]);
 const ERROR_STATE = /error/i;
 /** A state about a length limit is a count, not an error message (FRM-017). */
@@ -59,14 +68,11 @@ export default defineRule({
     "react-hook-form validation modes, and change handlers, that show a new error while the person types, on a field they only tabbed past, or after the value is fixed.",
   hasSuggestions: true,
   messages: {
-    typing:
-      'mode "{{mode}}" checks every field on each key press, so a new error can appear while the person is still typing. Leave mode at its default ("onSubmit") and check a field when the person leaves it after a change, for example by calling trigger() from onBlur when the field is dirty.',
-    onBlur:
-      'mode "onBlur" shows an error on a field the person only tabbed past, and keeps a shown error until the field is left again. Leave mode at its default ("onSubmit") and check a field on blur only when it was changed.',
-    onTouched:
-      'mode "onTouched" shows an error on a field the person only tabbed past, and from then on checks it on every key press. Leave mode at its default ("onSubmit") and check a field on blur only when it was changed.',
+    typing: `mode "{{mode}}" checks every field on each key press, so a new error can appear while the person is still typing. ${RECIPE}`,
+    onBlur: `mode "onBlur" shows an error on a field the person only tabbed past, and keeps a shown error until the field is left again. ${RECIPE}`,
+    onTouched: `mode "onTouched" shows an error on a field the person only tabbed past, and from then on checks it on every key press, so a new error can appear while the person edits it again. ${RECIPE}`,
     revalidate:
-      'reValidateMode "{{mode}}" keeps a shown error after the person has fixed the value, until they leave the field or send the form again. Use the default reValidateMode ("onChange"), so the error goes as soon as the value is valid.',
+      'reValidateMode "{{mode}}" keeps a shown error after the person has fixed the value, until they leave the field or send the form again. Use the default reValidateMode ("onChange"), or recheck a field that shows an error from its change handler with trigger(name), so the error goes as soon as the value is valid.',
     suggestRemoveRevalidate: 'Remove reValidateMode, so the default "onChange" clears a fixed error at once.',
     whileTyping:
       "this change handler sets a new error while the person is still typing. Show a new error when the person leaves the field after changing it, or sends the form; on change, only remove an error that is already shown, once the value is valid.",
@@ -79,6 +85,38 @@ export default defineRule({
     let newPassword = false;
     /** @type {{ node: any, messageId: string, mode: string }[]} */
     const modeHits = [];
+    /** @type {any[]} */
+    const revalidateHits = [];
+    /** Whether a change handler in this file calls trigger(), which rechecks a shown error. */
+    let rechecksOnChange = false;
+
+    /** Whether a function is the value of an onChange or onInput attribute or property. @param {any} fn */
+    const isChangeHandler = (fn) => {
+      const parent = fn.parent;
+      if (parent?.type === "JSXExpressionContainer" && parent.parent?.type === "JSXAttribute") {
+        const attribute = parent.parent;
+        return attribute.name.type === "JSXIdentifier" && CHANGE_HANDLERS.has(attribute.name.name);
+      }
+      if (parent?.type === "Property" && parent.value === fn && !parent.computed) {
+        const key = parent.key.type === "Identifier" ? parent.key.name : parent.key.value;
+        return CHANGE_HANDLERS.has(key);
+      }
+      return false;
+    };
+
+    /** Whether a call is trigger() or form.trigger() inside a change handler. @param {any} call */
+    const isTriggerOnChange = (call) => {
+      const callee = unwrap(call.callee);
+      const name =
+        callee?.type === "Identifier"
+          ? callee.name
+          : callee?.type === "MemberExpression" && !callee.computed
+            ? callee.property.name
+            : undefined;
+      if (name !== "trigger") return false;
+      for (let n = call.parent; n; n = n.parent) if (FUNCTIONS.has(n.type) && isChangeHandler(n)) return true;
+      return false;
+    };
 
     /** Removes an object property and the comma after it. @param {any} property */
     const removeProperty = (property) => (/** @type {import("eslint").Rule.RuleFixer} */ fixer) => {
@@ -326,6 +364,7 @@ export default defineRule({
         if ((name === "autoComplete" || name === "autocomplete") && String(attributeValue(node)).includes("new-password")) newPassword = true;
       },
       CallExpression(node) {
+        if (!rechecksOnChange && isTriggerOnChange(node)) rechecksOnChange = true;
         const callee = unwrap(node.callee);
         const isUseForm =
           (callee.type === "Identifier" && names.has(callee.name)) ||
@@ -347,16 +386,20 @@ export default defineRule({
             const messageId = TYPING.has(value) ? "typing" : value === "onBlur" ? "onBlur" : value === "onTouched" ? "onTouched" : null;
             if (messageId) modeHits.push({ node: property, messageId, mode: value });
           } else if (key === "reValidateMode" && (value === "onBlur" || value === "onSubmit")) {
-            context.report({
-              node: property,
-              messageId: "revalidate",
-              data: { mode: value },
-              suggest: [{ messageId: "suggestRemoveRevalidate", fix: removeProperty(property) }],
-            });
+            revalidateHits.push(property);
           }
         }
       },
       "Program:exit"() {
+        // A change handler that calls trigger() clears a fixed error itself, whatever reValidateMode says.
+        if (!rechecksOnChange)
+          for (const property of revalidateHits)
+            context.report({
+              node: property,
+              messageId: "revalidate",
+              data: { mode: staticValue(property.value) },
+              suggest: [{ messageId: "suggestRemoveRevalidate", fix: removeProperty(property) }],
+            });
         // A new password with its rules beside it may check while typing (see the rule's Exceptions).
         if (newPassword) return;
         for (const hit of modeHits) context.report({ node: hit.node, messageId: hit.messageId, data: { mode: hit.mode } });
