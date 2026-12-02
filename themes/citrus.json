@@ -1,0 +1,29 @@
+{
+  "name": "Citrus",
+  "description": "Lime and yellow-green across the page, with a fresh gradient button.",
+  "input": {
+    "base": "#4d7c0f",
+    "harmony": "analogous",
+    "radius": 0.5,
+    "tint": false,
+    "gradients": {
+      "background": {
+        "kind": "linear",
+        "angle": 160,
+        "stops": [
+          0,
+          1
+        ]
+      },
+      "primary": {
+        "kind": "linear",
+        "angle": 90,
+        "stops": [
+          0,
+          1
+        ]
+      }
+    },
+    "exact": []
+  }
+}

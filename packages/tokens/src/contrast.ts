@@ -1,14 +1,25 @@
 /**
  * The colour pairs Justified promises, and how their contrast is measured.
  *
- * Shared by scripts/contrast.ts (the test) and the Foundations pages in
- * Storybook, so the numbers people read are the numbers that were tested.
+ * Shared by scripts/contrast.ts (the test), the Foundations pages in
+ * Storybook and the theme builder, so the numbers people read are the
+ * numbers that were tested.
  *
  *   - Text pairs need 4.5:1 (WCAG 2.2, 1.4.3 Contrast (Minimum)).
  *   - Input borders and focus rings need 3:1 against the page; the ring
  *     also against every surface it can sit on (card, muted, accent)
  *     (1.4.11 Non-text Contrast).
+ *   - Chart colours need 3:1 against the page and the card they sit on
+ *     (1.4.11), because a bar or a line is the information itself.
+ *   - Text and rings on a gradient are measured against the gradient's
+ *     worst point (src/gradient.ts). A gradient token set to `none` is not
+ *     in use: the solid colour under it is what shows, and its own pairs
+ *     already measure it.
  */
+import { ratio } from "./color.ts";
+import { isGradient, worstPoint } from "./gradient.ts";
+
+export { luminance, ratio } from "./color.ts";
 
 export const TEXT = 4.5;
 export const NON_TEXT = 3;
@@ -38,7 +49,46 @@ export const PAIRS: Pair[] = [
   { fg: "ring", bg: "card", min: NON_TEXT, use: "focus ring on a card" },
   { fg: "ring", bg: "muted", min: NON_TEXT, use: "focus ring on a muted surface" },
   { fg: "ring", bg: "accent", min: NON_TEXT, use: "focus ring on an accent surface" },
+  ...[1, 2, 3, 4, 5].flatMap((n) => [
+    { fg: `chart-${n}`, bg: "background", min: NON_TEXT, use: `chart colour ${n}` },
+    { fg: `chart-${n}`, bg: "card", min: NON_TEXT, use: `chart colour ${n} on a card` },
+  ]),
+  { fg: "primary-foreground", bg: "primary-gradient", min: TEXT, use: "primary button label on its gradient" },
+  { fg: "primary-foreground", bg: "primary-gradient-hover", min: TEXT, use: "primary button label on its gradient, hovered" },
+  { fg: "primary-foreground", bg: "primary-gradient-active", min: TEXT, use: "primary button label on its gradient, pressed" },
+  { fg: "foreground", bg: "background-gradient", min: TEXT, use: "body text on the page gradient" },
+  { fg: "muted-foreground", bg: "background-gradient", min: TEXT, use: "secondary text on the page gradient" },
+  { fg: "primary", bg: "background-gradient", min: TEXT, use: "links on the page gradient" },
+  { fg: "input", bg: "background-gradient", min: NON_TEXT, use: "input borders on the page gradient" },
+  { fg: "ring", bg: "background-gradient", min: NON_TEXT, use: "focus ring on the page gradient" },
+  { fg: "foreground", bg: "hero-gradient", min: TEXT, use: "text in the hero" },
+  { fg: "muted-foreground", bg: "hero-gradient", min: TEXT, use: "secondary text in the hero" },
+  { fg: "primary", bg: "hero-gradient", min: TEXT, use: "links in the hero" },
+  { fg: "ring", bg: "hero-gradient", min: NON_TEXT, use: "focus ring in the hero" },
+  { fg: "card-foreground", bg: "card-gradient", min: TEXT, use: "text on a gradient card" },
+  { fg: "muted-foreground", bg: "card-gradient", min: TEXT, use: "secondary text on a gradient card" },
+  { fg: "primary", bg: "card-gradient", min: TEXT, use: "links on a gradient card" },
+  { fg: "input", bg: "card-gradient", min: NON_TEXT, use: "input borders on a gradient card" },
+  { fg: "ring", bg: "card-gradient", min: NON_TEXT, use: "focus ring on a gradient card" },
 ];
+
+/**
+ * Gradient tokens and the solid colour that shows when the gradient is
+ * `none`, or where a component reads only the solid colour.
+ */
+export const GRADIENTS: Record<string, string> = {
+  "background-gradient": "background",
+  "hero-gradient": "background",
+  "card-gradient": "card",
+  "primary-gradient": "primary",
+  "primary-gradient-hover": "primary",
+  "primary-gradient-active": "primary",
+};
+
+/** CSS for a surface token: the gradient over its solid colour, or the colour alone. */
+export function surfaceCss(token: string): string {
+  return token in GRADIENTS ? `var(--${token}) var(--${GRADIENTS[token]})` : `var(--${token})`;
+}
 
 /**
  * Colour tokens that are in no pair, and why. Every other colour token
@@ -94,6 +144,9 @@ export function coverage(themes: Themes): { unmeasured: string[]; stale: string[
   const colours = new Set(
     (["light", "dark"] as const).flatMap((t) => Object.entries(themes[t]).filter(([, v]) => isColour(themes[t], v)).map(([k]) => k)),
   );
+  for (const t of ["light", "dark"] as const) {
+    for (const [k, v] of Object.entries(themes[t])) if (isGradient(v) || k in GRADIENTS) colours.add(k);
+  }
   return {
     unmeasured: [...colours].filter((t) => !inPairs.has(t) && !(t in UNMEASURED)).sort(),
     stale: Object.keys(UNMEASURED).filter((t) => !colours.has(t) || inPairs.has(t)).sort(),
@@ -118,34 +171,38 @@ export function parseThemes(source: string): Themes {
   return { light, dark };
 }
 
-function luminance(hex: string): number {
-  const m = hex.match(/^#([0-9a-f]{6})$/i);
-  if (!m) throw new Error(`not a six-digit hex colour: ${hex}`);
-  const [r, g, b] = [0, 2, 4].map((i) => {
-    const c = parseInt(m[1].slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+export type Result = Pair & {
+  theme: "light" | "dark";
+  fgHex: string;
+  /** The surface's value: a hex colour, or the gradient. */
+  bgValue: string;
+  /** The colour measured: the surface itself, or the gradient's worst point. */
+  bgHex: string;
+  ratio: number;
+  pass: boolean;
+};
+
+/** Measures one pair in one theme, or returns null when its gradient is `none` and so not in use. */
+export function measurePair(vars: Record<string, string>, pair: Pair, theme: "light" | "dark"): Result | null {
+  const fgHex = vars[pair.fg];
+  const bgValue = vars[pair.bg];
+  if (!fgHex || !bgValue) throw new Error(`${theme}: --${pair.fg} or --${pair.bg} is missing`);
+  if (pair.bg in GRADIENTS && bgValue.trim() === "none") return null;
+  if (isGradient(bgValue)) {
+    const w = worstPoint(fgHex, bgValue);
+    return { ...pair, theme, fgHex, bgValue, bgHex: w.hex, ratio: w.ratio, pass: w.ratio >= pair.min };
+  }
+  const r = ratio(fgHex, bgValue);
+  return { ...pair, theme, fgHex, bgValue, bgHex: bgValue, ratio: r, pass: r >= pair.min };
 }
 
-export function ratio(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-export type Result = Pair & { theme: "light" | "dark"; fgHex: string; bgHex: string; ratio: number; pass: boolean };
-
-/** Measures every pair in both themes. */
+/** Measures every pair in both themes, leaving out gradients that are `none`. */
 export function measure(themes: Themes): Result[] {
   const results: Result[] = [];
   for (const theme of ["light", "dark"] as const) {
-    const vars = themes[theme];
     for (const pair of PAIRS) {
-      const fgHex = vars[pair.fg];
-      const bgHex = vars[pair.bg];
-      if (!fgHex || !bgHex) throw new Error(`${theme}: --${pair.fg} or --${pair.bg} is missing`);
-      const r = ratio(fgHex, bgHex);
-      results.push({ ...pair, theme, fgHex, bgHex, ratio: r, pass: r >= pair.min });
+      const r = measurePair(themes[theme], pair, theme);
+      if (r) results.push(r);
     }
   }
   return results;

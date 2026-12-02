@@ -1,0 +1,30 @@
+{
+  "name": "Nebula",
+  "description": "Violet through magenta on the button, with a radial glow in the hero.",
+  "input": {
+    "base": "#6d28d9",
+    "harmony": "triad",
+    "radius": 0.625,
+    "tint": false,
+    "gradients": {
+      "hero": {
+        "kind": "radial",
+        "angle": 0,
+        "stops": [
+          0,
+          1,
+          0
+        ]
+      },
+      "primary": {
+        "kind": "linear",
+        "angle": 120,
+        "stops": [
+          0,
+          1
+        ]
+      }
+    },
+    "exact": []
+  }
+}

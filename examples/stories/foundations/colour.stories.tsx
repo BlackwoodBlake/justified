@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { surfaceCss } from "../../../packages/tokens/src/contrast";
 import { results, themes } from "./tokens";
 
 /*
@@ -29,6 +30,11 @@ const GROUPS: { name: string; note: string; tokens: string[] }[] = [
     name: "Status",
     note: "Each works as text on the page and as a fill behind its foreground. Pair it with an icon or a word; colour alone is never the signal.",
     tokens: ["destructive", "destructive-foreground", "success", "success-foreground", "warning", "warning-foreground", "info", "info-foreground"],
+  },
+  {
+    name: "Charts",
+    note: "Five series colours, each 3:1 against the page and a card. Label every series as well; colour is never the only key.",
+    tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"],
   },
 ];
 
@@ -106,7 +112,7 @@ export const Contrast: Story = {
                       {text ? (
                         <span
                           className="inline-flex h-8 w-14 items-center justify-center rounded-md border border-border font-semibold"
-                          style={{ color: `var(--${l.fg})`, background: `var(--${l.bg})` }}
+                          style={{ color: `var(--${l.fg})`, background: surfaceCss(l.bg) }}
                         >
                           Aa
                         </span>
@@ -114,7 +120,7 @@ export const Contrast: Story = {
                         <span
                           aria-hidden="true"
                           className="inline-flex h-8 w-14 items-center justify-center rounded-md"
-                          style={{ background: `var(--${l.bg})`, boxShadow: `inset 0 0 0 2px var(--${l.fg})` }}
+                          style={{ background: surfaceCss(l.bg), boxShadow: `inset 0 0 0 2px var(--${l.fg})` }}
                         />
                       )}
                     </td>

@@ -1,0 +1,12 @@
+{
+  "name": "Forest",
+  "description": "Dark green with a neighbour and two opposites, for charts with many series.",
+  "input": {
+    "base": "#14532d",
+    "harmony": "compound",
+    "radius": 0.5,
+    "tint": false,
+    "gradients": {},
+    "exact": []
+  }
+}

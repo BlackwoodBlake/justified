@@ -1,0 +1,12 @@
+{
+  "name": "Plum",
+  "description": "Dark plum with green and amber spread evenly around the wheel.",
+  "input": {
+    "base": "#6b2a6b",
+    "harmony": "triad",
+    "radius": 0.5,
+    "tint": false,
+    "gradients": {},
+    "exact": []
+  }
+}

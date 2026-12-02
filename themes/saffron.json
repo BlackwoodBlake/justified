@@ -1,0 +1,12 @@
+{
+  "name": "Saffron",
+  "description": "A bright yellow brand colour, moved to a darker gold where text needs it.",
+  "input": {
+    "base": "#e0a100",
+    "harmony": "triad",
+    "radius": 0.75,
+    "tint": false,
+    "gradients": {},
+    "exact": []
+  }
+}

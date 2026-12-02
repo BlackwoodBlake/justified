@@ -1,0 +1,12 @@
+{
+  "name": "Orchid",
+  "description": "Purple with yellow-green partners on either side of its opposite.",
+  "input": {
+    "base": "#8e44ad",
+    "harmony": "split-complementary",
+    "radius": 0.625,
+    "tint": false,
+    "gradients": {},
+    "exact": []
+  }
+}

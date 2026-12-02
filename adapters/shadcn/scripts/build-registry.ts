@@ -12,13 +12,16 @@
  * REGISTRY_URL overrides where items point to each other, for testing
  * against a local server. Exit code: 0 = written, 2 = setup error.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { checkTheme, failures, generateTheme, type ThemeInput, themeToRegistryItem } from "../../../packages/tokens/src/theme.ts";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const adapter = here("../");
 const tokensDir = here("../../../packages/tokens/");
+const themesDir = here("../../../themes/");
 const out = join(adapter, "dist", "r");
 const BASE = (process.env.REGISTRY_URL ?? "https://blackwoodblake.com/design-system/r").replace(/\/$/, "");
 const SCHEMA = "https://ui.shadcn.com/schema/registry-item.json";
@@ -250,6 +253,19 @@ const index: { name: string; type: string; title: string; description: string }[
 
 writeFileSync(join(out, "justified-theme.json"), JSON.stringify(themeItem, null, 2) + "\n");
 index.push({ name: themeItem.name, type: themeItem.type, title: themeItem.title, description: themeItem.description });
+
+// The gallery's themes, one item each at r/themes/<name>.json. Only themes where every pair passes are in the gallery.
+mkdirSync(join(out, "themes"), { recursive: true });
+for (const file of readdirSync(themesDir).filter((f) => f.endsWith(".json")).sort()) {
+  const slug = file.replace(/\.json$/, "");
+  const data = JSON.parse(readFileSync(join(themesDir, file), "utf8")) as { name: string; description: string; input: ThemeInput };
+  const theme = generateTheme(data.input);
+  const failed = failures(checkTheme(theme));
+  if (failed.length) fail(`themes/${file}: ${failed.length} pair(s) below WCAG contrast; the gallery takes only themes where every pair passes`);
+  const item = themeToRegistryItem(theme, { name: `theme-${slug}`, title: `${data.name} theme`, description: data.description });
+  writeFileSync(join(out, "themes", `${slug}.json`), JSON.stringify(item, null, 2) + "\n");
+  index.push({ name: item.name, type: item.type, title: item.title, description: item.description });
+}
 
 for (const item of ITEMS) {
   const content = rewrite(readFileSync(join(adapter, item.file), "utf8"));

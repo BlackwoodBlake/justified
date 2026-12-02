@@ -1,0 +1,12 @@
+{
+  "name": "Midnight",
+  "description": "Deep indigo with four colours a quarter turn apart for clear charts.",
+  "input": {
+    "base": "#2b2d8e",
+    "harmony": "square",
+    "radius": 0.5,
+    "tint": false,
+    "gradients": {},
+    "exact": []
+  }
+}

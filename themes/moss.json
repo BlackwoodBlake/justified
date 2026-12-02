@@ -1,0 +1,12 @@
+{
+  "name": "Moss",
+  "description": "A calm green with neighbouring olive and teal, for tools that should feel steady.",
+  "input": {
+    "base": "#3f6b2a",
+    "harmony": "analogous",
+    "radius": 0.5,
+    "tint": false,
+    "gradients": {},
+    "exact": []
+  }
+}

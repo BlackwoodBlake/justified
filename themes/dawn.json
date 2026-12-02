@@ -1,0 +1,30 @@
+{
+  "name": "Dawn",
+  "description": "Amber light across the page and hero, with a solid gold button.",
+  "input": {
+    "base": "#d97706",
+    "harmony": "compound",
+    "radius": 0.5,
+    "tint": false,
+    "gradients": {
+      "background": {
+        "kind": "linear",
+        "angle": 180,
+        "stops": [
+          0,
+          1
+        ]
+      },
+      "hero": {
+        "kind": "radial",
+        "angle": 0,
+        "stops": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "exact": []
+  }
+}

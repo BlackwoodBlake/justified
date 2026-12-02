@@ -1,0 +1,12 @@
+{
+  "name": "Lagoon",
+  "description": "Teal on faintly tinted greys, with blue and green close by.",
+  "input": {
+    "base": "#0f7c7c",
+    "harmony": "analogous",
+    "radius": 0.5,
+    "tint": true,
+    "gradients": {},
+    "exact": []
+  }
+}
