@@ -1,0 +1,12 @@
+{
+  "name": "Bronze",
+  "description": "Muted bronze for actions, with steel blue and sand among the chart colours.",
+  "input": {
+    "base": "#a8752e",
+    "harmony": "complementary",
+    "radius": 0.125,
+    "tint": false,
+    "gradients": {},
+    "exact": []
+  }
+}

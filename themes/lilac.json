@@ -1,0 +1,29 @@
+{
+  "name": "Lilac",
+  "description": "Soft lilac into warm orange on the button, a gentle glow in the hero and round corners.",
+  "input": {
+    "base": "#9a7fd6",
+    "harmony": "triad",
+    "radius": 1,
+    "tint": true,
+    "gradients": {
+      "hero": {
+        "kind": "radial",
+        "angle": 0,
+        "stops": [
+          0,
+          1
+        ]
+      },
+      "primary": {
+        "kind": "linear",
+        "angle": 120,
+        "stops": [
+          0,
+          1
+        ]
+      }
+    },
+    "exact": []
+  }
+}
