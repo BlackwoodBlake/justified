@@ -51,7 +51,7 @@ jobs:
       - name: Stage versions that are not on npm yet
         run: |
           set -euo pipefail
-          for dir in packages/tokens packages/patterns packages/eslint adapters/agents; do
+          for dir in packages/tokens packages/patterns packages/eslint packages/test adapters/agents; do
             name=$(node -p "require('./$dir/package.json').name")
             version=$(node -p "require('./$dir/package.json').version")
             # Only a 404 means "not on npm yet". Any other error, such as a network

@@ -6,7 +6,8 @@
  * or `"log"`, an `aria-live` other than "off", or an `output` element.
  *
  * A message reached by moving focus, such as one in a dialog that takes
- * focus or one that gets focus itself, is not a status message, and the
+ * focus, one that gets focus itself, or an error in the description of a
+ * field that focus moves to, is not a status message, and the
  * rule does not apply; the helper then checks nothing. Whether "alert" or
  * "polite" fits the message is our own advice, not the rule, and is not
  * checked.
@@ -57,15 +58,25 @@ export async function expectAnnounced(page, text, options = {}) {
         const test = m.text !== undefined ? (s) => s.includes(m.text) : (s) => new RegExp(m.source, m.flags).test(s);
         const hits = [...globalThis.__justifiedTestChanged.changed].filter((el) => el.isConnected && test(words(el)));
         if (hits.length === 0) return false;
-        // The smallest element that holds the whole message.
+        // The smallest element that holds the whole message, also inside an element that was added whole.
         hits.sort((a, b) => words(a).length - words(b).length);
-        const el = hits[0];
+        let el = hits[0];
+        for (let inner = el; inner; ) {
+          el = inner;
+          inner = [...el.children].find((child) => test(words(child)));
+        }
         globalThis.__justifiedTestChanged.observer.disconnect();
         const t = globalThis.__justifiedTest;
         const now = t.active();
         const moved = now !== globalThis.__justifiedTestChanged.focus;
         const holder = now?.closest?.('[role="dialog"], [role="alertdialog"], dialog');
-        const byFocus = moved && !!now && (el.contains(now) || now.contains(el) || (!!holder && holder.contains(el)));
+        // A field that focus moved to reads out what it points to, such as an error in its description.
+        const pointsTo = ["aria-describedby", "aria-errormessage", "aria-labelledby"]
+          .flatMap((name) => (now?.getAttribute?.(name) ?? "").split(/\s+/))
+          .map((id) => (id ? document.getElementById(id) : null))
+          .some((ref) => !!ref && (ref.contains(el) || el.contains(ref)));
+        const byFocus =
+          moved && !!now && (el.contains(now) || now.contains(el) || (!!holder && holder.contains(el)) || pointsTo);
         const live = el.closest(
           '[role="status"], [role="alert"], [role="log"], [aria-live="polite"], [aria-live="assertive"], output',
         );

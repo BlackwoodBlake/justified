@@ -68,7 +68,7 @@ Justified is open source, but it does not accept pull requests. Issues are welco
 | `packages/patterns` | `@blackwoodblake/justified-patterns`: the rules as data |
 | `packages/tokens` | `@blackwoodblake/justified-tokens`: colour and radius tokens, checked for contrast |
 | `packages/eslint` | `@blackwoodblake/justified-eslint`: ESLint rules that flag code that may break a rule |
-| `packages/test` | `@blackwoodblake/justified-test`: Playwright helpers that check, in the running app, behaviour that may break a rule. Not on npm yet |
+| `packages/test` | `@blackwoodblake/justified-test`: Playwright helpers that check, in the running app, behaviour that may break a rule |
 | `adapters/shadcn` | `@blackwoodblake/justified-shadcn`: reference components for shadcn apps, on Radix (`src/components`) and on Base UI (`src/base`) |
 | `adapters/agents` | `@blackwoodblake/justified-agents`: the rules as a Claude Code skill, a review skill and an AGENTS.md |
 | `examples` | Storybook with Do and Don't stories, and the live examples on the rule pages |
