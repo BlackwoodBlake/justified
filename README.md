@@ -30,7 +30,7 @@ The verdict is Requirement, Unanimous, Majority, Split or Insufficient evidence,
 
 ## Use it
 
-- **With shadcn:** add the theme and components from the registry, for example `npx shadcn@latest add https://blackwoodblake.com/design-system/r/justified-theme.json`. See [Use with shadcn](https://blackwoodblake.com/design-system/get-started/shadcn/).
+- **With shadcn:** add the theme and components from the registry, for example `npx shadcn@latest add https://blackwoodblake.com/design-system/r/justified-theme.json`. The components come for both of shadcn's bases: `r/<name>.json` for Radix and `r/base/<name>.json` for Base UI, the default of `npx shadcn init`. Both behave the same and pass the same tests. See [Use with shadcn](https://blackwoodblake.com/design-system/get-started/shadcn/).
 - **With an AI coding agent:** add the Claude Code skill or `AGENTS.md`, so the agent builds by the rules. Add the review skill too, and run `/justified-review` to check changed code against every rule: it lists each place that may break one, by file, line and rule id, with how to fix it. A review finds some problems, not all. See [Use with an AI agent](https://blackwoodblake.com/design-system/get-started/ai-agents/).
 - **Where your project decides otherwise:** write it down in `justified.json`, with a reason. The agent skills, the review and the linter all read it and flag an override made against an older major version of a rule. When a rule has been merged into another, the linter names the rule to move the override to. See [Your project's own decisions](adapters/agents/README.md#your-projects-own-decisions).
 - **From npm:** `npm install @blackwoodblake/justified-tokens` for the theme as CSS variables, `@blackwoodblake/justified-patterns` for the rules as data and `@blackwoodblake/justified-agents` for the agent files.
@@ -69,7 +69,7 @@ Justified is open source, but it does not accept pull requests. Issues are welco
 | `packages/tokens` | `@blackwoodblake/justified-tokens`: colour and radius tokens, checked for contrast |
 | `packages/eslint` | `@blackwoodblake/justified-eslint`: ESLint rules that flag code that may break a rule |
 | `packages/test` | `@blackwoodblake/justified-test`: Playwright helpers that check, in the running app, behaviour that may break a rule. Not on npm yet |
-| `adapters/shadcn` | `@blackwoodblake/justified-shadcn`: reference components for shadcn apps |
+| `adapters/shadcn` | `@blackwoodblake/justified-shadcn`: reference components for shadcn apps, on Radix (`src/components`) and on Base UI (`src/base`) |
 | `adapters/agents` | `@blackwoodblake/justified-agents`: the rules as a Claude Code skill, a review skill and an AGENTS.md |
 | `examples` | Storybook with Do and Don't stories, and the live examples on the rule pages |
 | `scripts/` | The checks: verdicts from stances (`check-rules.ts`), copied wording (`similarity.ts`) and private text that must not be published (`check-public.ts`) |

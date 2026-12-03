@@ -9,6 +9,12 @@
  * dist/r/registry.json (the index). The website serves dist/r/ at
  * /design-system/r/.
  *
+ * The components come in two versions. dist/r/ holds the Radix ones and
+ * dist/r/base/ the Base UI ones, the default of `npx shadcn init` since July
+ * 2026, as a full set with its own index: a project on Base UI adds every
+ * item from r/base/. Components without a library of their own are the same
+ * file in both.
+ *
  * REGISTRY_URL overrides where items point to each other, for testing
  * against a local server. Exit code: 0 = written, 2 = setup error.
  */
@@ -76,6 +82,8 @@ type Item = {
   internal: string[];
   file: string;
   type: "registry:ui" | "registry:lib";
+  /** The Base UI version, where it differs from the Radix one. */
+  base?: { file: string; deps: string[] };
 };
 
 const ITEMS: Item[] = [
@@ -105,6 +113,7 @@ const ITEMS: Item[] = [
     internal: [],
     file: "src/lib/dialog-focus.ts",
     type: "registry:lib",
+    base: { file: "src/base/dialog-focus.ts", deps: [] },
   },
   {
     name: "button",
@@ -114,6 +123,7 @@ const ITEMS: Item[] = [
     internal: ["justified-styles"],
     file: "src/components/button.tsx",
     type: "registry:ui",
+    base: { file: "src/base/button.tsx", deps: ["@base-ui/react", "class-variance-authority"] },
   },
   {
     name: "label",
@@ -123,13 +133,14 @@ const ITEMS: Item[] = [
     internal: [],
     file: "src/components/label.tsx",
     type: "registry:ui",
+    base: { file: "src/base/label.tsx", deps: [] },
   },
   {
     name: "field",
     title: "Field",
     description:
       "Ties a control to its visible label, hint and error, and announces errors (FRM-001, FRM-010, FRM-002a, FRM-002b).",
-    deps: ["@radix-ui/react-slot"],
+    deps: [],
     internal: ["label", "justified-icons"],
     file: "src/components/field.tsx",
     type: "registry:ui",
@@ -169,6 +180,7 @@ const ITEMS: Item[] = [
     internal: ["justified-styles", "justified-icons"],
     file: "src/components/checkbox.tsx",
     type: "registry:ui",
+    base: { file: "src/base/checkbox.tsx", deps: ["@base-ui/react"] },
   },
   {
     name: "radio-group",
@@ -178,6 +190,7 @@ const ITEMS: Item[] = [
     internal: ["field", "justified-styles"],
     file: "src/components/radio-group.tsx",
     type: "registry:ui",
+    base: { file: "src/base/radio-group.tsx", deps: ["@base-ui/react"] },
   },
   {
     name: "switch",
@@ -187,6 +200,7 @@ const ITEMS: Item[] = [
     internal: ["justified-styles"],
     file: "src/components/switch.tsx",
     type: "registry:ui",
+    base: { file: "src/base/switch.tsx", deps: ["@base-ui/react"] },
   },
   {
     name: "alert",
@@ -206,6 +220,7 @@ const ITEMS: Item[] = [
     internal: [],
     file: "src/components/tooltip.tsx",
     type: "registry:ui",
+    base: { file: "src/base/tooltip.tsx", deps: ["@base-ui/react"] },
   },
   {
     name: "hover-card",
@@ -215,6 +230,7 @@ const ITEMS: Item[] = [
     internal: [],
     file: "src/components/hover-card.tsx",
     type: "registry:ui",
+    base: { file: "src/base/hover-card.tsx", deps: ["@base-ui/react"] },
   },
   {
     name: "dialog",
@@ -225,6 +241,7 @@ const ITEMS: Item[] = [
     internal: ["button", "justified-styles", "justified-icons", "justified-dialog-focus"],
     file: "src/components/dialog.tsx",
     type: "registry:ui",
+    base: { file: "src/base/dialog.tsx", deps: ["@base-ui/react"] },
   },
   {
     name: "alert-dialog",
@@ -235,6 +252,7 @@ const ITEMS: Item[] = [
     internal: ["button", "justified-styles", "justified-dialog-focus"],
     file: "src/components/alert-dialog.tsx",
     type: "registry:ui",
+    base: { file: "src/base/alert-dialog.tsx", deps: ["@base-ui/react"] },
   },
 ];
 
@@ -245,6 +263,8 @@ function rewrite(source: string): string {
     .replace(/from "\.\.\/lib\/styles"/g, 'from "@/lib/justified-styles"')
     .replace(/from "\.\.\/lib\/icons"/g, 'from "@/lib/justified-icons"')
     .replace(/from "\.\.\/lib\/dialog-focus"/g, 'from "@/lib/justified-dialog-focus"')
+    .replace(/from "\.\/dialog-focus"/g, 'from "@/lib/justified-dialog-focus"')
+    .replace(/from "\.\.\/components\/([a-z-]+)"/g, 'from "@/components/ui/$1"')
     .replace(/from "\.\/([a-z-]+)"/g, 'from "@/components/ui/$1"');
 }
 
@@ -267,32 +287,62 @@ for (const file of readdirSync(themesDir).filter((f) => f.endsWith(".json")).sor
   index.push({ name: item.name, type: item.type, title: item.title, description: item.description });
 }
 
-for (const item of ITEMS) {
-  const content = rewrite(readFileSync(join(adapter, item.file), "utf8"));
+/** One registry item; `flavour` decides which version of the file and where its own items are linked. */
+function registryItem(item: Item, flavour: "radix" | "base") {
+  const file = flavour === "base" && item.base ? item.base.file : item.file;
+  const deps = flavour === "base" && item.base ? item.base.deps : item.deps;
+  const prefix = flavour === "base" ? `${BASE}/base` : BASE;
+  const content = rewrite(readFileSync(join(adapter, file), "utf8"));
   const usesUtils = content.includes('from "@/lib/utils"');
-  const json = {
+  return {
     $schema: SCHEMA,
     name: item.name,
     type: item.type,
     title: item.title,
-    description: item.description,
-    dependencies: item.deps.map(version),
-    registryDependencies: [...(usesUtils ? ["utils"] : []), ...item.internal.map((n) => `${BASE}/${n}.json`)],
+    description: flavour === "base" ? `${item.description} Built on Base UI.` : item.description,
+    dependencies: deps.map(version),
+    registryDependencies: [...(usesUtils ? ["utils"] : []), ...item.internal.map((n) => `${prefix}/${n}.json`)],
     files: [
       {
         // The file name decides where the CLI puts it: components/ui/ or lib/.
         path:
           item.type === "registry:lib"
-            ? `registry/justified/lib/${item.name}${item.file.slice(item.file.lastIndexOf("."))}`
+            ? `registry/justified/lib/${item.name}${file.slice(file.lastIndexOf("."))}`
             : `registry/justified/ui/${item.name}.tsx`,
         type: item.type,
         content,
       },
     ],
   };
-  writeFileSync(join(out, `${item.name}.json`), JSON.stringify(json, null, 2) + "\n");
-  index.push({ name: item.name, type: item.type, title: item.title, description: item.description });
 }
+
+mkdirSync(join(out, "base"), { recursive: true });
+const baseIndex: typeof index = [];
+for (const item of ITEMS) {
+  const json = registryItem(item, "radix");
+  writeFileSync(join(out, `${item.name}.json`), JSON.stringify(json, null, 2) + "\n");
+  index.push({ name: item.name, type: item.type, title: item.title, description: json.description });
+
+  const based = registryItem(item, "base");
+  for (const dep of based.dependencies)
+    if (dep.startsWith("@radix-ui/")) fail(`base/${item.name}.json would bring in ${dep}; give the item a Base UI version`);
+  writeFileSync(join(out, "base", `${item.name}.json`), JSON.stringify(based, null, 2) + "\n");
+  baseIndex.push({ name: item.name, type: item.type, title: item.title, description: based.description });
+}
+
+writeFileSync(
+  join(out, "base", "registry.json"),
+  JSON.stringify(
+    {
+      $schema: "https://ui.shadcn.com/schema/registry.json",
+      name: "justified-base-ui",
+      homepage: "https://blackwoodblake.com/design-system/",
+      items: baseIndex,
+    },
+    null,
+    2,
+  ) + "\n",
+);
 
 writeFileSync(
   join(out, "registry.json"),
@@ -307,4 +357,6 @@ writeFileSync(
     2,
   ) + "\n",
 );
-console.log(`registry: wrote ${index.length} items to dist/r/ (links point to ${BASE})`);
+console.log(
+  `registry: wrote ${index.length} items to dist/r/ and ${baseIndex.length} Base UI items to dist/r/base/ (links point to ${BASE})`,
+);

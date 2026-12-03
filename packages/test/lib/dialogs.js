@@ -156,8 +156,13 @@ export async function expectFocusInside(dialog, options = {}) {
   for (const key of ["Tab", "Shift+Tab"]) {
     for (let i = 0; i < presses; i += 1) {
       await page.keyboard.press(key);
-      const outside = await box.evaluate((d) => {
+      const outside = await box.evaluate(async (d) => {
         const t = globalThis.__justifiedTest;
+        // Base UI and Floating UI trap focus with hidden guards around the dialog: Tab lands on a guard,
+        // which sends focus back inside on the next frame. Wait for that before judging where focus is.
+        const guard = "[data-base-ui-focus-guard], [data-floating-ui-focus-guard], [data-radix-focus-guard]";
+        for (let i = 0; i < 5 && t.active()?.matches?.(guard); i += 1)
+          await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
         if (t.onNothing()) return null;
         const el = t.active();
         return d.contains(el) ? null : t.describe(el);

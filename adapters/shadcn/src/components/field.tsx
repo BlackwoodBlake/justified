@@ -1,5 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
-import { createContext, useContext, useId, useState, type ReactElement, type ReactNode } from "react";
+import { cloneElement, createContext, useContext, useId, useState, type ReactElement, type ReactNode } from "react";
 
 import { AlertIcon } from "../lib/icons";
 import { cn } from "../lib/utils";
@@ -26,6 +25,9 @@ import { Label } from "./label";
  * When to show an error is the form's decision: pass `error` when the form
  * decides there is one. Field sets aria-required rather than the required
  * attribute, so the browser's own error bubbles do not take over.
+ *
+ * Field uses no component library of its own, so the same file serves the
+ * Radix and the Base UI versions of the controls.
  */
 
 type Marking = {
@@ -120,6 +122,14 @@ export function FieldError({
   );
 }
 
+/** Gives the control the wiring. A value the control already sets is kept, as a slot would keep it. */
+function wire(child: ReactElement, wiring: Record<string, unknown>) {
+  const own = (child.props ?? {}) as Record<string, unknown>;
+  const props: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(wiring)) props[key] = own[key] ?? value;
+  return cloneElement(child, props);
+}
+
 function describedBy(...ids: (string | false | undefined)[]) {
   const list = ids.filter(Boolean).join(" ");
   return list || undefined;
@@ -157,16 +167,12 @@ export function Field({
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
 
-  const control = (
-    <Slot
-      id={id}
-      aria-describedby={describedBy(error ? errorId : undefined, hint ? hintId : undefined)}
-      aria-invalid={error ? true : undefined}
-      aria-required={required || undefined}
-    >
-      {children}
-    </Slot>
-  );
+  const control = wire(children, {
+    id,
+    "aria-describedby": describedBy(error ? errorId : undefined, hint ? hintId : undefined),
+    "aria-invalid": error ? true : undefined,
+    "aria-required": required || undefined,
+  });
   const labelEl = (
     <Label htmlFor={id}>
       {label}
