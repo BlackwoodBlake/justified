@@ -1,0 +1,21 @@
+{
+  "name": "Fuchsia",
+  "description": "Vivid fuchsia into violet on the primary button, with warm red and orange close by.",
+  "input": {
+    "base": "#c9259b",
+    "harmony": "analogous",
+    "radius": 0.5,
+    "tint": false,
+    "gradients": {
+      "primary": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          0,
+          1
+        ]
+      }
+    },
+    "exact": []
+  }
+}

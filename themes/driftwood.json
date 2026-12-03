@@ -1,0 +1,12 @@
+{
+  "name": "Driftwood",
+  "description": "Weathered warm grey-brown in one hue, on faintly warm surfaces, for calm reading.",
+  "input": {
+    "base": "#8c7560",
+    "harmony": "monochromatic",
+    "radius": 0.25,
+    "tint": true,
+    "gradients": {},
+    "exact": []
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Rosehip",
+  "description": "Coral rose with teal partners across the wheel, and rounded corners.",
+  "input": {
+    "base": "#e0606f",
+    "harmony": "complementary",
+    "radius": 0.75,
+    "tint": false,
+    "gradients": {},
+    "exact": []
+  }
+}
