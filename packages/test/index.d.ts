@@ -97,7 +97,8 @@ export interface AnnouncedOptions {
 
 /**
  * FBK-004: runs the action, waits for new text matching `text`, and checks
- * that it sits in a live region. A message reached by moving focus is not a
+ * that it sits in a live region. A message reached by moving focus, such as
+ * an error in the description of a field that focus moves to, is not a
  * status message and is left alone.
  */
 export declare function expectAnnounced(page: Page, text: string | RegExp, options?: AnnouncedOptions): Promise<void>;

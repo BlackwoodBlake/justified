@@ -1,7 +1,6 @@
 {
   "name": "@blackwoodblake/justified-test",
   "version": "0.1.0",
-  "private": true,
   "description": "Playwright helpers that check, in the running app, behaviour that may break the rules of Justified by Blackwood & Blake.",
   "keywords": [
     "playwright",
