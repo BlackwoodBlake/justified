@@ -1,7 +1,7 @@
 {
   "name": "@blackwoodblake/justified-tokens",
-  "version": "0.2.0",
-  "description": "Colour, typography, space, shape, focus, target size and motion tokens for Justified by Blackwood & Blake, as CSS custom properties.",
+  "version": "0.3.0",
+  "description": "Colour, chart, gradient, typography, space, shape, focus, target size and motion tokens for Justified by Blackwood & Blake, as CSS custom properties, with the theme generator and contrast check behind its theme builder.",
   "keywords": [
     "design-tokens",
     "css-variables",
@@ -9,7 +9,9 @@
     "tailwindcss",
     "accessibility",
     "wcag",
-    "design-system"
+    "design-system",
+    "theme-builder",
+    "gradients"
   ],
   "homepage": "https://blackwoodblake.com/design-system/",
   "bugs": {
@@ -24,18 +26,27 @@
   "author": "Carl Magnus Swahn",
   "type": "module",
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./tokens.css": "./tokens.css",
     "./theme.css": "./theme.css",
     "./package.json": "./package.json"
   },
   "files": [
     "tokens.css",
-    "theme.css"
+    "theme.css",
+    "dist"
   ],
   "scripts": {
-    "test": "tsx scripts/contrast.ts"
+    "build": "tsx scripts/build.ts",
+    "test": "tsx scripts/contrast.ts && tsx --test \"scripts/*.test.ts\""
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

@@ -1,0 +1,30 @@
+{
+  "name": "Peach",
+  "description": "Orange and coral tints in the hero and on cards, solid buttons.",
+  "input": {
+    "base": "#ea580c",
+    "harmony": "analogous",
+    "radius": 0.75,
+    "tint": true,
+    "gradients": {
+      "hero": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          0,
+          1,
+          2
+        ]
+      },
+      "card": {
+        "kind": "linear",
+        "angle": 180,
+        "stops": [
+          1,
+          2
+        ]
+      }
+    },
+    "exact": []
+  }
+}

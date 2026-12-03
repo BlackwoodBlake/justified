@@ -1,0 +1,29 @@
+{
+  "name": "Tide",
+  "description": "Sky blue with tinted cards and a gradient button that keeps its label readable.",
+  "input": {
+    "base": "#0284c7",
+    "harmony": "analogous",
+    "radius": 0.5,
+    "tint": false,
+    "gradients": {
+      "card": {
+        "kind": "linear",
+        "angle": 160,
+        "stops": [
+          0,
+          2
+        ]
+      },
+      "primary": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          0,
+          1
+        ]
+      }
+    },
+    "exact": []
+  }
+}

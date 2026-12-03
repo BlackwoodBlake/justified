@@ -22,6 +22,10 @@ import { cn } from "../lib/utils";
  * still. To give a button another hover or press look, write it with the same
  * scope, for example className="not-disabled:not-aria-disabled:hover:bg-muted"; a plain hover:
  * class does not override the scoped one.
+ *
+ * The default variant also reads the theme's primary gradients (--primary-gradient and its
+ * -hover and -active states), which the contrast test measures against the label at their
+ * worst point. To give one button another fill in a theme with gradients, add bg-none too.
  */
 export const buttonVariants = cva(
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium " +
@@ -33,7 +37,11 @@ export const buttonVariants = cva(
       variant: {
         default:
           "bg-primary text-primary-foreground not-disabled:not-aria-disabled:hover:bg-primary/90 " +
-          "not-disabled:not-aria-disabled:active:bg-[color-mix(in_oklab,var(--primary),var(--foreground)_20%)]",
+          "not-disabled:not-aria-disabled:active:bg-[color-mix(in_oklab,var(--primary),var(--foreground)_20%)] " +
+          // A theme's gradient, one per state, over the solid fill. A fill with transparency does not change a
+          // background image, so each state has its own token; with none (the default) the solid fill shows.
+          "bg-(image:--primary-gradient) not-disabled:not-aria-disabled:hover:bg-(image:--primary-gradient-hover) " +
+          "not-disabled:not-aria-disabled:active:bg-(image:--primary-gradient-active)",
         secondary:
           "bg-secondary text-secondary-foreground " +
           // A pale fill: fading it towards the page would barely show, so hover and press both move it towards the text colour.

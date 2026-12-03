@@ -1,0 +1,12 @@
+{
+  "name": "Sage",
+  "description": "Soft grey-green in lighter and darker shades, quiet on tinted surfaces.",
+  "input": {
+    "base": "#5f7a61",
+    "harmony": "shades",
+    "radius": 0.75,
+    "tint": true,
+    "gradients": {},
+    "exact": []
+  }
+}

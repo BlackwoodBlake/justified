@@ -1,0 +1,29 @@
+{
+  "name": "Velvet",
+  "description": "Deep purple shades on the button and a dusky hero.",
+  "input": {
+    "base": "#7e22ce",
+    "harmony": "shades",
+    "radius": 0.5,
+    "tint": false,
+    "gradients": {
+      "hero": {
+        "kind": "linear",
+        "angle": 150,
+        "stops": [
+          0,
+          3
+        ]
+      },
+      "primary": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          0,
+          1
+        ]
+      }
+    },
+    "exact": []
+  }
+}

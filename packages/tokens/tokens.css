@@ -57,6 +57,25 @@
   /* Colour: the backdrop that dims the page behind a modal dialog. */
   --overlay: #00000080;
 
+  /* Colour: charts. Five series colours, each 3:1 against the page and a
+     card (1.4.11). Label every series too; colour is never the only key. */
+  --chart-1: #2346b0;
+  --chart-2: #940a56;
+  --chart-3: #684e00;
+  --chart-4: #006150;
+  --chart-5: #6d8acb;
+
+  /* Gradients, over the solid colours. Each is a linear or radial gradient
+     with two or three opaque hex stops, written "in oklab", so the contrast
+     test measures text and rings against its worst point. none means not in
+     use: the solid colour shows. Button reads the three primary ones. */
+  --background-gradient: none;
+  --hero-gradient: none;
+  --card-gradient: none;
+  --primary-gradient: none;
+  --primary-gradient-hover: none;
+  --primary-gradient-active: none;
+
   /* Typography. System fonts: no download, no licence, and text appears
      at once. Sizes in rem so they follow the user's browser setting. */
   --font-family-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -155,6 +174,12 @@
   --info-foreground: #03202e;
 
   --overlay: #00000080;
+
+  --chart-1: #4c77e5;
+  --chart-2: #cf4d88;
+  --chart-3: #947938;
+  --chart-4: #3c8a78;
+  --chart-5: #6d8acb;
 }
 
 /* Reduced motion is not handled here by shrinking every duration: that would

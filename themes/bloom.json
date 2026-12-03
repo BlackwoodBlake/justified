@@ -1,0 +1,38 @@
+{
+  "name": "Bloom",
+  "description": "Magenta with green partners, gradients on the button, hero and cards.",
+  "input": {
+    "base": "#c026d3",
+    "harmony": "split-complementary",
+    "radius": 1.0,
+    "tint": false,
+    "gradients": {
+      "hero": {
+        "kind": "radial",
+        "angle": 0,
+        "stops": [
+          0,
+          1,
+          2
+        ]
+      },
+      "card": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          0,
+          2
+        ]
+      },
+      "primary": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          0,
+          2
+        ]
+      }
+    },
+    "exact": []
+  }
+}

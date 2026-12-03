@@ -1,0 +1,30 @@
+{
+  "name": "Aurora",
+  "description": "Teal to blue on the primary button, with a soft glow behind the hero.",
+  "input": {
+    "base": "#0e7490",
+    "harmony": "analogous",
+    "radius": 0.75,
+    "tint": false,
+    "gradients": {
+      "hero": {
+        "kind": "radial",
+        "angle": 0,
+        "stops": [
+          0,
+          1,
+          2
+        ]
+      },
+      "primary": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          1,
+          2
+        ]
+      }
+    },
+    "exact": []
+  }
+}

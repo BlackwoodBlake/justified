@@ -1,0 +1,12 @@
+{
+  "name": "Terracotta",
+  "description": "Clay red-orange with its warm neighbours, for friendly consumer products.",
+  "input": {
+    "base": "#b5532f",
+    "harmony": "analogous",
+    "radius": 1.0,
+    "tint": false,
+    "gradients": {},
+    "exact": []
+  }
+}

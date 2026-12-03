@@ -1,0 +1,12 @@
+{
+  "name": "Ember",
+  "description": "Burnt orange with cool blue-green partners, so charts stay easy to tell apart.",
+  "input": {
+    "base": "#c2410c",
+    "harmony": "split-complementary",
+    "radius": 0.375,
+    "tint": false,
+    "gradients": {},
+    "exact": []
+  }
+}
