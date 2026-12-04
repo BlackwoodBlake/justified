@@ -14,7 +14,7 @@
  * ancestor, which covers shadcn and Astro Starlight.
  *
  * Non-colour tokens have their own prefixes (font-, space-, motion-,
- * focus-, target-) so they never clash with Tailwind's theme names;
+ * focus-, target-, elevation-) so they never clash with Tailwind's theme names;
  * theme.css maps them.
  */
 
@@ -123,6 +123,17 @@
   /* Shape */
   --radius: 0.5rem;
 
+  /* Elevation: shadows for controls (xs), cards (sm), popovers (md) and
+     dialogs (lg), mapped to shadow-xs to shadow-lg in theme.css. The soft
+     style of the theme builder, in a faint tint of the primary's hue;
+     controls stay flat. A shadow is decoration: the edge of a control
+     (--input) and its label carry the contrast. "0 0 #0000" is no shadow,
+     written so that it combines with the focus ring. */
+  --elevation-xs: 0 0 #0000;
+  --elevation-sm: 0 1px 2px 0 #16213a0f, 0 1px 3px 0 #16213a14;
+  --elevation-md: 0 2px 4px -1px #16213a14, 0 4px 8px -2px #16213a1a;
+  --elevation-lg: 0 8px 16px -4px #16213a1f, 0 16px 32px -8px #16213a29;
+
   /* Focus. Width and offset for the visible focus ring (2.4.7). */
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
@@ -180,6 +191,11 @@
   --chart-3: #947938;
   --chart-4: #3c8a78;
   --chart-5: #6d8acb;
+
+  --elevation-xs: 0 0 #0000;
+  --elevation-sm: 0 1px 2px 0 #01020536, 0 1px 3px 0 #01020547;
+  --elevation-md: 0 2px 4px -1px #01020547, 0 4px 8px -2px #01020559;
+  --elevation-lg: 0 8px 16px -4px #0102056b, 0 16px 32px -8px #0102058f;
 }
 
 /* Reduced motion is not handled here by shrinking every duration: that would

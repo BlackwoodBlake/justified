@@ -1,12 +1,13 @@
 {
   "name": "Cobalt",
-  "description": "Strong cobalt blue with red and green partners a third of the wheel away.",
+  "description": "Strong cobalt blue with red and green partners a third of the wheel away, and hard offset shadows.",
   "input": {
     "base": "#0047ab",
     "harmony": "triad",
     "radius": 0.25,
     "tint": false,
     "gradients": {},
+    "shadow": "crisp",
     "exact": []
   }
 }

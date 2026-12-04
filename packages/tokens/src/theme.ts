@@ -6,7 +6,8 @@
  * --chart-1..5. Optional gradients cover the page background, a hero, cards
  * and the primary button (rest, hover and pressed). The neutrals and the
  * status colours stay Justified's own; the neutrals can take a faint tint of
- * the base.
+ * the base. A shadow style gives four elevation levels (controls, cards,
+ * popovers, dialogs) in a colour taken from the base.
  *
  * Every colour the generator picks is moved, if it must be, to the nearest
  * lightness that meets its pairs in src/contrast.ts. When someone keeps a
@@ -108,6 +109,32 @@ export const SURFACES = [
 
 export type Surface = (typeof SURFACES)[number]["id"];
 
+/**
+ * Shadow styles. Soft is the default: cards, popovers and dialogs lift a
+ * little, controls stay flat. Raised lifts more and gives controls a faint
+ * shadow too. Crisp draws hard, offset shadows without blur, on controls as
+ * well. None leaves every surface flat.
+ *
+ * A shadow is decoration and is never measured. It is never what shows that
+ * something is a control: a field keeps its --input edge at 3:1 and a button
+ * its label, whatever the style (WCAG 1.4.11).
+ */
+export const SHADOWS = [
+  { id: "none", label: "None", hint: "No shadows. Surfaces stay flat and their borders set them apart." },
+  { id: "soft", label: "Soft", hint: "Soft shadows on cards, popovers and dialogs. Buttons and fields stay flat." },
+  { id: "raised", label: "Raised", hint: "Deeper shadows on cards, popovers and dialogs, and a faint one on buttons and fields." },
+  { id: "crisp", label: "Crisp", hint: "Hard, offset shadows without blur, on buttons and fields too." },
+] as const;
+
+export type ShadowStyle = (typeof SHADOWS)[number]["id"];
+
+/**
+ * The elevation levels, as --elevation-<level>, which theme.css maps to
+ * Tailwind's shadow-xs, shadow-sm, shadow-md and shadow-lg: controls, cards,
+ * popovers and dialogs, the same levels shadcn's components use.
+ */
+export const ELEVATIONS = ["xs", "sm", "md", "lg"] as const;
+
 export type GradientSpec = {
   kind: GradientKind;
   /** Degrees, for a linear gradient. */
@@ -125,6 +152,8 @@ export type ThemeInput = {
   /** Give the neutrals a faint tint of the base colour. */
   tint: boolean;
   gradients: Partial<Record<Surface, GradientSpec>>;
+  /** The shadow style. Soft when left out, so themes made before shadows keep working. */
+  shadow?: ShadowStyle;
   /**
    * Colours kept as chosen although they miss a pair ("Use anyway"), as
    * "<role>:<theme>", for example "primary:light" or "chart-3:dark".
@@ -138,6 +167,7 @@ export const DEFAULT_INPUT: ThemeInput = {
   radius: 0.5,
   tint: false,
   gradients: {},
+  shadow: "soft",
   exact: [],
 };
 
@@ -268,6 +298,10 @@ export const THEME_TOKENS = [
   "primary-gradient",
   "primary-gradient-hover",
   "primary-gradient-active",
+  "elevation-xs",
+  "elevation-sm",
+  "elevation-md",
+  "elevation-lg",
   "radius",
 ] as const;
 
@@ -288,9 +322,52 @@ function tintNeutrals(vars: Vars, theme: Theme, hue: number): Vars {
   return out;
 }
 
+// ------------------------------------------------------------ the shadows
+
+/** No shadow. Written as a transparent shadow, not none, so it still works in a list with the focus ring. */
+const FLAT = "0 0 #0000";
+
+const alpha = (hex: string, a: number) => `${hex}${Math.round(a * 255).toString(16).padStart(2, "0")}`;
+
+/**
+ * The four elevation levels of a style, in one theme. Soft and raised shadows take
+ * a dark, faint tint of the base hue; in dark they are near black and stronger, so
+ * they still show on a dark page. Crisp uses an opaque ink: dark in light, and in
+ * dark a mid tone of the base, since a black offset would not show there.
+ */
+export function elevations(style: ShadowStyle, base: string, theme: Theme): Record<(typeof ELEVATIONS)[number], string> {
+  const { c, h } = hexToLch(base);
+  const dark = theme === "dark";
+  const tone = dark ? lchToHex({ l: 0.08, c: Math.min(c, 0.02), h }) : lchToHex({ l: 0.25, c: Math.min(c, 0.05), h });
+  const k = dark ? 3.5 : 1;
+  const s = (a: number) => alpha(tone, Math.min(1, a * k));
+  const ink = dark ? lchToHex({ l: 0.48, c: Math.min(c, 0.1), h }) : lchToHex({ l: 0.22, c: Math.min(c, 0.06), h });
+  switch (style) {
+    case "none":
+      return { xs: FLAT, sm: FLAT, md: FLAT, lg: FLAT };
+    case "soft":
+      return {
+        xs: FLAT,
+        sm: `0 1px 2px 0 ${s(0.06)}, 0 1px 3px 0 ${s(0.08)}`,
+        md: `0 2px 4px -1px ${s(0.08)}, 0 4px 8px -2px ${s(0.1)}`,
+        lg: `0 8px 16px -4px ${s(0.12)}, 0 16px 32px -8px ${s(0.16)}`,
+      };
+    case "raised":
+      return {
+        xs: `0 1px 2px 0 ${s(0.1)}`,
+        sm: `0 2px 4px -1px ${s(0.1)}, 0 6px 12px -2px ${s(0.12)}`,
+        md: `0 6px 12px -3px ${s(0.14)}, 0 12px 24px -6px ${s(0.16)}`,
+        lg: `0 16px 32px -8px ${s(0.2)}, 0 32px 64px -16px ${s(0.24)}`,
+      };
+    case "crisp":
+      return { xs: `2px 2px 0 0 ${ink}`, sm: `4px 4px 0 0 ${ink}`, md: `4px 4px 0 0 ${ink}`, lg: `6px 6px 0 0 ${ink}` };
+  }
+}
+
 function validate(input: ThemeInput): void {
   if (!isHex(input.base)) throw new Error(`base must be a hex colour: ${input.base}`);
   if (!HARMONIES.some((h) => h.id === input.harmony)) throw new Error(`unknown harmony: ${input.harmony}`);
+  if (input.shadow !== undefined && !SHADOWS.some((s) => s.id === input.shadow)) throw new Error(`unknown shadow style: ${input.shadow}`);
   if (!(input.radius >= RADIUS.min && input.radius <= RADIUS.max)) throw new Error(`radius must be ${RADIUS.min} to ${RADIUS.max} rem`);
   for (const [surface, g] of Object.entries(input.gradients)) {
     if (!g) continue;
@@ -300,7 +377,7 @@ function validate(input: ThemeInput): void {
   }
 }
 
-/** Builds a theme: every colour token in both themes, the gradients and the radius. */
+/** Builds a theme: every colour token in both themes, the gradients, the shadows and the radius. */
 export function generateTheme(input: ThemeInput): GeneratedTheme {
   validate(input);
   const pal = palette(input.base, input.harmony);
@@ -414,6 +491,8 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
       [vars["primary-gradient"], vars["primary-gradient-hover"], vars["primary-gradient-active"]] = states(used);
     }
 
+    const levels = elevations(input.shadow ?? "soft", pal[0], theme);
+    for (const level of ELEVATIONS) vars[`elevation-${level}`] = levels[level];
     vars.radius = `${input.radius}rem`;
     out[theme] = vars;
   }
@@ -471,6 +550,13 @@ const USAGE = `/*
  * A gradient set to none is not in use.
  */`;
 
+/** Tailwind's shadow sizes read the elevation tokens; Justified's theme.css already does this. */
+const SHADOW_THEME = `/* Shadows: shadow-xs (controls), shadow-sm (cards), shadow-md (popovers) and shadow-lg (dialogs)
+   read the theme. Leave this out if you import Justified's theme.css, which already maps them. */
+@theme inline {
+${ELEVATIONS.map((l) => `  --shadow-${l}: var(--elevation-${l});`).join("\n")}
+}`;
+
 /** The theme as CSS to paste after Justified's tokens, or in place of shadcn's theme block. */
 export function themeToCss(theme: GeneratedTheme, name: string): string {
   const results = checkTheme(theme);
@@ -481,7 +567,7 @@ export function themeToCss(theme: GeneratedTheme, name: string): string {
     ` * Made with https://blackwoodblake.com/design-system/theme-builder/ */`,
   ].join("\n");
   const hasGradient = Object.keys(theme.input.gradients).length > 0;
-  return [head, block(":root", theme.light, "light"), block(".dark", theme.dark, "dark"), hasGradient ? USAGE : ""].filter(Boolean).join("\n\n") + "\n";
+  return [head, block(":root", theme.light, "light"), block(".dark", theme.dark, "dark"), SHADOW_THEME, hasGradient ? USAGE : ""].filter(Boolean).join("\n\n") + "\n";
 }
 
 const pick = (vars: Vars) => Object.fromEntries(ORDER.filter((t) => t in vars).map((t) => [t, vars[t]]));
@@ -504,7 +590,10 @@ export function themeToRegistryItem(theme: GeneratedTheme, opts: { name: string;
     title: opts.title,
     description: `${opts.description} ${contrastSummary(results)} (WCAG 2.2, light and dark).`,
     cssVars: {
-      theme: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`color-chart-${n}`, `var(--chart-${n})`])),
+      theme: {
+        ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`color-chart-${n}`, `var(--chart-${n})`])),
+        ...Object.fromEntries(ELEVATIONS.map((l) => [`shadow-${l}`, `var(--elevation-${l})`])),
+      },
       light,
       dark,
     },
@@ -526,6 +615,7 @@ export function encodeTheme(input: ThemeInput, name?: string): string {
   p.set("harmony", input.harmony);
   p.set("radius", String(input.radius));
   if (input.tint) p.set("tint", "1");
+  if (input.shadow && input.shadow !== "soft") p.set("shadow", input.shadow);
   for (const s of SURFACES) {
     const g = input.gradients[s.id];
     if (g) p.set(s.id, `${g.kind[0]}${Math.round(g.angle)}.${g.stops.join(".")}`);
@@ -551,6 +641,7 @@ export function decodeTheme(query: string): { input: ThemeInput; name?: string }
       radius: Number(p.get("radius") ?? DEFAULT_INPUT.radius),
       tint: p.get("tint") === "1",
       gradients,
+      shadow: (p.get("shadow") ?? "soft") as ShadowStyle,
       exact: (p.get("exact") ?? "").split(",").filter((k) => /^[a-z0-9-]+:(light|dark)$/.test(k)),
     };
     validate(input);

@@ -15,8 +15,10 @@ import {
   failures,
   generateTheme,
   HARMONIES,
+  ELEVATIONS,
   NEUTRALS,
   palette,
+  SHADOWS,
   STATUS,
   type ThemeInput,
   themeToCss,
@@ -100,9 +102,13 @@ test("gradient tokens are written and read in oklab with opaque hex stops", () =
 });
 
 test("the link holds the whole theme", () => {
-  const input: ThemeInput = { base: "#e11d48", harmony: "triad", radius: 0.75, tint: true, gradients: ALL, exact: ["chart-2:dark"] };
+  const input: ThemeInput = { base: "#e11d48", harmony: "triad", radius: 0.75, tint: true, gradients: ALL, shadow: "crisp", exact: ["chart-2:dark"] };
   const back = decodeTheme(encodeTheme(input, "Rose"));
   assert.deepEqual(back, { input, name: "Rose" });
+  // Soft is the default, so a link without a shadow, made before shadows, opens as soft.
+  assert.ok(!encodeTheme(DEFAULT_INPUT).includes("shadow"));
+  assert.equal(decodeTheme("base=2346b0&harmony=triad&radius=0.5")?.input.shadow, "soft");
+  assert.equal(decodeTheme("base=2346b0&shadow=huge"), null);
   assert.equal(decodeTheme("base=zzzzzz"), null);
   assert.equal(decodeTheme("base=2346b0&radius=9"), null);
 });
@@ -122,4 +128,49 @@ test("the registry item is a shadcn theme with both themes and the summary", () 
   assert.ok(item.cssVars.dark["primary-gradient"].startsWith("linear-gradient("));
   assert.ok(!("radius" in item.cssVars.dark));
   assert.match(item.description, /All \d+ pairs meet WCAG contrast/);
+});
+
+test("the default input gives tokens.css's elevation", () => {
+  const t = generateTheme(DEFAULT_INPUT);
+  for (const theme of ["light", "dark"] as const) {
+    for (const l of ELEVATIONS) assert.equal(t[theme][`elevation-${l}`], tokens[theme][`elevation-${l}`], `${theme} --elevation-${l}`);
+  }
+});
+
+test("every shadow style gives four levels in both themes and changes no contrast result", () => {
+  const ratios = (shadow: (typeof SHADOWS)[number]["id"]) =>
+    checkTheme(generateTheme({ ...DEFAULT_INPUT, gradients: ALL, shadow })).map((r) => `${r.theme} ${r.fg}/${r.bg} ${r.ratio.toFixed(3)}`);
+  const soft = ratios("soft");
+  for (const s of SHADOWS) {
+    const t = generateTheme({ ...DEFAULT_INPUT, shadow: s.id });
+    for (const theme of ["light", "dark"] as const) {
+      for (const l of ELEVATIONS) {
+        const v = t[theme][`elevation-${l}`];
+        // Never "none", which would break the list a shadow shares with the focus ring.
+        assert.ok(v && v !== "none", `${s.id} ${theme} ${l}`);
+      }
+    }
+    assert.deepEqual(ratios(s.id), soft, s.id);
+  }
+  const none = generateTheme({ ...DEFAULT_INPUT, shadow: "none" });
+  for (const l of ELEVATIONS) assert.equal(none.light[`elevation-${l}`], "0 0 #0000");
+  // Controls are flat unless the style says otherwise.
+  assert.equal(generateTheme(DEFAULT_INPUT).light["elevation-xs"], "0 0 #0000");
+  assert.notEqual(generateTheme({ ...DEFAULT_INPUT, shadow: "crisp" }).light["elevation-xs"], "0 0 #0000");
+  // Crisp is hard: no blur, an opaque colour.
+  assert.match(generateTheme({ ...DEFAULT_INPUT, shadow: "crisp" }).dark["elevation-md"], /^\d+px \d+px 0 0 #[0-9a-f]{6}$/);
+  assert.throws(() => generateTheme({ ...DEFAULT_INPUT, shadow: "huge" as never }), /unknown shadow style/);
+});
+
+test("the exports carry the shadows and map them to Tailwind's shadow sizes", () => {
+  const t = generateTheme({ ...DEFAULT_INPUT, shadow: "raised" });
+  const item = themeToRegistryItem(t, { name: "x", title: "X", description: "A test." });
+  for (const l of ELEVATIONS) {
+    assert.equal(item.cssVars.theme[`shadow-${l}`], `var(--elevation-${l})`);
+    assert.equal(item.cssVars.light[`elevation-${l}`], t.light[`elevation-${l}`]);
+    assert.equal(item.cssVars.dark[`elevation-${l}`], t.dark[`elevation-${l}`]);
+  }
+  const css = themeToCss(t, "Raised");
+  assert.match(css, /--elevation-lg: 0 16px/);
+  assert.match(css, /@theme inline \{\n {2}--shadow-xs: var\(--elevation-xs\);/);
 });

@@ -34,7 +34,8 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          "pointer-events-none block size-5 rounded-full bg-background shadow-sm",
+          // A fixed shadow: it is part of the thumb's shape, not the theme's elevation for cards.
+          "pointer-events-none block size-5 rounded-full bg-background shadow-[0_1px_3px_0_rgb(0_0_0/0.1),0_1px_2px_-1px_rgb(0_0_0/0.1)]",
           "transition-transform duration-(--motion-duration-fast) ease-standard motion-reduce:transition-none",
           "data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0",
         )}

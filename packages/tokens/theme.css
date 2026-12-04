@@ -1,6 +1,6 @@
 /*
  * Maps the tokens to Tailwind CSS v4 theme names, so that classes such as
- * bg-primary, text-success, font-sans, text-lg, p-4, ease-standard and
+ * bg-primary, text-success, font-sans, text-lg, p-4, shadow-md, ease-standard and
  * duration-(--motion-duration-fast) use them. Import after tokens.css.
  */
 
@@ -69,6 +69,12 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* Shadows by role: controls, cards, popovers and dialogs, as in shadcn. */
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
 
   --ease-standard: var(--motion-ease-standard);
   --ease-enter: var(--motion-ease-enter);

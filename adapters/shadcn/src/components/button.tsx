@@ -26,6 +26,9 @@ import { cn } from "../lib/utils";
  * The default variant also reads the theme's primary gradients (--primary-gradient and its
  * -hover and -active states), which the contrast test measures against the label at their
  * worst point. To give one button another fill in a theme with gradients, add bg-none too.
+ *
+ * The filled and outline variants carry the theme's shadow for controls (shadow-xs), which is
+ * flat unless the theme's shadow style gives controls one. The label carries the meaning, never the shadow.
  */
 export const buttonVariants = cva(
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium " +
@@ -36,19 +39,19 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground not-disabled:not-aria-disabled:hover:bg-primary/90 " +
+          "bg-primary text-primary-foreground shadow-xs not-disabled:not-aria-disabled:hover:bg-primary/90 " +
           "not-disabled:not-aria-disabled:active:bg-[color-mix(in_oklab,var(--primary),var(--foreground)_20%)] " +
           // A theme's gradient, one per state, over the solid fill. A fill with transparency does not change a
           // background image, so each state has its own token; with none (the default) the solid fill shows.
           "bg-(image:--primary-gradient) not-disabled:not-aria-disabled:hover:bg-(image:--primary-gradient-hover) " +
           "not-disabled:not-aria-disabled:active:bg-(image:--primary-gradient-active)",
         secondary:
-          "bg-secondary text-secondary-foreground " +
+          "bg-secondary text-secondary-foreground shadow-xs " +
           // A pale fill: fading it towards the page would barely show, so hover and press both move it towards the text colour.
           "not-disabled:not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_10%)] " +
           "not-disabled:not-aria-disabled:active:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_20%)]",
         outline:
-          "border border-input bg-background text-foreground " +
+          "border border-input bg-background text-foreground shadow-xs " +
           "not-disabled:not-aria-disabled:hover:bg-accent not-disabled:not-aria-disabled:hover:text-accent-foreground " +
           "not-disabled:not-aria-disabled:active:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_10%)] " +
           "not-disabled:not-aria-disabled:active:text-accent-foreground",
@@ -58,7 +61,7 @@ export const buttonVariants = cva(
           "not-disabled:not-aria-disabled:active:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_10%)] " +
           "not-disabled:not-aria-disabled:active:text-accent-foreground",
         destructive:
-          "bg-destructive text-destructive-foreground not-disabled:not-aria-disabled:hover:bg-destructive/90 " +
+          "bg-destructive text-destructive-foreground shadow-xs not-disabled:not-aria-disabled:hover:bg-destructive/90 " +
           "not-disabled:not-aria-disabled:active:bg-[color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
         link:
           "text-primary underline underline-offset-4 not-disabled:not-aria-disabled:hover:decoration-2 " +

@@ -1,6 +1,6 @@
 {
   "name": "Glacier",
-  "description": "Cool cyan tints on the page and cards, round corners, solid buttons.",
+  "description": "Cool cyan tints on the page and cards, raised surfaces, round corners and solid buttons.",
   "input": {
     "base": "#0891b2",
     "harmony": "monochromatic",
@@ -24,6 +24,7 @@
         ]
       }
     },
+    "shadow": "raised",
     "exact": []
   }
 }
