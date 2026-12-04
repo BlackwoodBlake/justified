@@ -18,6 +18,7 @@ import {
   ELEVATIONS,
   FONT_FAMILIES,
   FONTS,
+  fontRegistryItem,
   fontSources,
   HEADING_WEIGHTS,
   largeTextFrom,
@@ -29,6 +30,8 @@ import {
   TEXT_SIZES,
   typeSizes,
   STATUS,
+  type FontFamily,
+  type FontPair,
   type ThemeInput,
   themeToCss,
   themeToRegistryItem,
@@ -256,9 +259,38 @@ test("exports leave out the typography a theme does not change", () => {
   // Written once, in :root.
   assert.equal(css2.match(/--font-size-4xl:/g)?.length, 1);
   const item2 = themeToRegistryItem(styled, { name: "x", title: "X", description: "A test." });
-  assert.equal(item2.cssVars.theme["font-heading"], "var(--font-family-heading)");
   assert.ok("font-size-4xl" in item2.cssVars.light && !("font-size-4xl" in item2.cssVars.dark));
-  assert.match(item2.description, /load them yourself/);
+  assert.match(item2.description, /Installs its fonts, Source Serif 4 and Source Sans 3/);
+});
+
+test("a registry theme installs its fonts: shadcn's font items where they exist, Justified's otherwise", () => {
+  const reg = "https://example.com/r/";
+  const item = (font: FontPair) => themeToRegistryItem(generateTheme({ ...DEFAULT_INPUT, font }), { name: "x", title: "X", description: "A test.", registry: reg });
+  // System: no fonts, nothing about fonts.
+  const plain = item("system");
+  assert.ok(!("registryDependencies" in plain) && !("font-sans" in plain.cssVars.theme));
+  // One family: shadcn's item by name, and headings follow the text.
+  const inter = item("inter");
+  assert.deepEqual(inter.registryDependencies, ["font-inter"]);
+  assert.equal(inter.cssVars.theme["font-heading"], "var(--font-sans)");
+  // Two families, one of them not in shadcn's registry.
+  const fraunces = item("fraunces");
+  assert.deepEqual(fraunces.registryDependencies, ["font-inter", "https://example.com/r/fonts/font-heading-fraunces.json"]);
+  // The font items set --font-sans and --font-heading, so the theme leaves them and the font names alone.
+  assert.ok(!("font-sans" in fraunces.cssVars.theme) && !("font-heading" in fraunces.cssVars.theme));
+  assert.ok(!("font-family-sans" in fraunces.cssVars.light) && !("font-family-heading" in fraunces.cssVars.light));
+  assert.equal(fraunces.cssVars.light["font-weight-heading"], "600");
+  assert.deepEqual(item("source").registryDependencies, ["font-source-sans-3", "https://example.com/r/fonts/font-heading-source-serif-4.json"]);
+  assert.deepEqual(item("atkinson").registryDependencies, ["https://example.com/r/fonts/font-atkinson-hyperlegible-next.json"]);
+  // Every family in a pair has an item, in shadcn's form.
+  for (const [family, f] of Object.entries(FONT_FAMILIES) as [FontFamily, (typeof FONT_FAMILIES)[FontFamily]][]) {
+    const heading = fontRegistryItem(family, "heading");
+    assert.equal(heading.type, "registry:font");
+    assert.equal(heading.font.variable, "--font-heading");
+    assert.equal(heading.font.dependency, f.npm);
+    assert.match(heading.font.family, new RegExp(`^'${family} Variable', (sans-)?serif$`));
+    assert.equal(fontRegistryItem(family, "body").name, `font-${f.npm.replace("@fontsource-variable/", "")}`);
+  }
 });
 
 test("the default input gives tokens.css's spacing unit", () => {
