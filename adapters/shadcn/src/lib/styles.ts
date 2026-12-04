@@ -17,9 +17,13 @@ export const focusRing =
 /** Colour changes follow the motion tokens, so reduced motion applies everywhere. */
 export const colourTransition = "transition-colors duration-(--motion-duration-fast) ease-standard";
 
-/** Text inputs, textareas and selects look and behave the same. */
+/**
+ * Text inputs, textareas and selects look and behave the same. shadow-xs is the theme's
+ * shadow for controls, flat unless the theme gives them one; the --input edge stays what
+ * shows the field (1.4.11).
+ */
 export const fieldControl =
-  "w-full min-w-0 rounded-md border border-input bg-background px-3 text-base text-foreground " +
+  "w-full min-w-0 rounded-md border border-input bg-background px-3 text-base text-foreground shadow-xs " +
   "placeholder:text-muted-foreground aria-invalid:border-destructive " +
   "disabled:cursor-not-allowed disabled:opacity-50 " +
   `${colourTransition} ${focusRing}`;

@@ -1,12 +1,13 @@
 {
   "name": "Graphite",
-  "description": "Near-neutral grey-blue on lightly tinted surfaces, for dense work screens.",
+  "description": "Near-neutral grey-blue on lightly tinted surfaces, flat and without shadows, for dense work screens.",
   "input": {
     "base": "#3a4a5c",
     "harmony": "monochromatic",
     "radius": 0.25,
     "tint": true,
     "gradients": {},
+    "shadow": "none",
     "exact": []
   }
 }
