@@ -241,7 +241,7 @@ export type HeadingWeight = (typeof HEADING_WEIGHTS)[number]["value"];
  * 0.875, so a 32 px button in shadcn's own components stays above 24 px too.
  */
 export const DENSITIES = [
-  { id: "compact", label: "Compact", factor: 0.875, hint: "Less padding and smaller gaps, for tools and data that fill the screen. Targets stay at least 24 by 24 px." },
+  { id: "compact", label: "Compact", factor: 0.875, hint: "Less padding and smaller gaps, for tools and data that fill the screen." },
   { id: "normal", label: "Normal", factor: 1, hint: "Tailwind's spacing, 4 px a step, which shadcn is drawn with." },
   { id: "spacious", label: "Spacious", factor: 1.125, hint: "More padding and larger gaps, for calm pages with room to breathe. Buttons and fields reach 45 px." },
 ] as const;
