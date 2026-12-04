@@ -104,7 +104,9 @@
   --font-size-4xl: 2.25rem;
   --line-height-4xl: 2.5rem;
 
-  /* Space. One unit; every gap and padding is a multiple of it. */
+  /* Space. One unit; every gap, padding, height and width is a multiple of it.
+     Tailwind's 4 px. A theme's density changes it (compact 0.875, spacious
+     1.125 times); text sizes and --target-min do not follow it. */
   --space-unit: 0.25rem;
 
   /* Layout. The page margin and gutter grow with the window, so small
@@ -143,7 +145,8 @@
   --focus-ring-offset: 2px;
 
   /* Target size. 24 px is the WCAG 2.2 minimum (2.5.8); 44 px is the
-     comfortable size for touch. */
+     comfortable size for touch. In rem, not in space units, so a compact
+     density never takes a target under 24 px. */
   --target-min: 1.5rem;
   --target-comfortable: 2.75rem;
 

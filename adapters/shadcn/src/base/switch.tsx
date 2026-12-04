@@ -7,9 +7,9 @@ import { cn } from "../lib/utils";
  * A setting that takes effect at once, like a light switch. If the change
  * waits for a Save button, use a Checkbox instead. Use it inside a Field
  * with layout="inline". The track and thumb keep 3:1 contrast in both
- * states (WCAG 2.2, 1.4.11). targetArea makes a 48 by 28 px rectangle
- * pressable (the 44 by 24 track plus 2 px each side), not only the rounded track, so it meets the size
- * test of 2.5.8 Target Size (Minimum) without relying on spacing.
+ * states (WCAG 2.2, 1.4.11). targetArea makes the whole rectangle
+ * pressable, at least 24 px high, not only the rounded track, so it meets the size test of
+ * 2.5.8 Target Size (Minimum) at any density without relying on spacing.
  *
  * Built on Base UI. It renders a native <button>, as the Radix version does,
  * so a sibling <label htmlFor> names it and disabled styles apply.

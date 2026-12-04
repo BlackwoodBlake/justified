@@ -10,6 +10,8 @@
  * popovers, dialogs) in a colour taken from the base. Typography is a font
  * pair from a short list of free fonts, a type scale, a line height and a
  * heading weight; body text stays 16 px with a line height of at least 1.5.
+ * Density scales the spacing unit that every padding, gap and height is a
+ * multiple of; text sizes and the 24 px minimum for targets do not change.
  *
  * Every colour the generator picks is moved, if it must be, to the nearest
  * lightness that meets its pairs in src/contrast.ts. When someone keeps a
@@ -226,6 +228,31 @@ export const HEADING_WEIGHTS = [
 
 export type HeadingWeight = (typeof HEADING_WEIGHTS)[number]["value"];
 
+// ------------------------------------------------------------ density
+
+/**
+ * Density presets. Each sets --space-unit, Tailwind's --spacing, which every
+ * padding, gap, height and width class is a multiple of: Normal is Tailwind's
+ * 0.25rem (4 px). Text sizes have their own tokens and do not change.
+ *
+ * A target never gets smaller than 24 by 24 px (WCAG 2.5.8, ACT-006), whatever
+ * the density: Justified's components take their minimum from --target-min,
+ * which is in rem and not a multiple of the unit. Compact goes no lower than
+ * 0.875, so a 32 px button in shadcn's own components stays above 24 px too.
+ */
+export const DENSITIES = [
+  { id: "compact", label: "Compact", factor: 0.875, hint: "Less padding and smaller gaps, for tools and data that fill the screen. Targets stay at least 24 by 24 px." },
+  { id: "normal", label: "Normal", factor: 1, hint: "Tailwind's spacing, 4 px a step, which shadcn is drawn with." },
+  { id: "spacious", label: "Spacious", factor: 1.125, hint: "More padding and larger gaps, for calm pages with room to breathe. Buttons and fields reach 45 px." },
+] as const;
+
+export type Density = (typeof DENSITIES)[number]["id"];
+
+/** The spacing unit of a density, in rem. */
+export function spaceUnit(density: Density): number {
+  return 0.25 * DENSITIES.find((d) => d.id === density)!.factor;
+}
+
 export type GradientSpec = {
   kind: GradientKind;
   /** Degrees, for a linear gradient. */
@@ -253,6 +280,8 @@ export type ThemeInput = {
   leading?: Leading;
   /** The weight of headings. 600 when left out. */
   headingWeight?: HeadingWeight;
+  /** The density: the spacing unit. Normal when left out. */
+  density?: Density;
   /**
    * Colours kept as chosen although they miss a pair ("Use anyway"), as
    * "<role>:<theme>", for example "primary:light" or "chart-3:dark".
@@ -271,6 +300,7 @@ export const DEFAULT_INPUT: ThemeInput = {
   scale: "standard",
   leading: "standard",
   headingWeight: 600,
+  density: "normal",
   exact: [],
 };
 
@@ -409,11 +439,12 @@ export const THEME_TOKENS = [
   "font-family-heading",
   "font-weight-heading",
   ...TEXT_SIZES.flatMap((t) => [`font-size-${t}`, `line-height-${t}`] as const),
+  "space-unit",
   "radius",
 ] as const;
 
 /** Tokens that are the same in light and dark, so they are written once, in :root. */
-const SHARED = new Set<string>(["radius", "font-family-sans", "font-family-heading", "font-weight-heading", ...TEXT_SIZES.flatMap((t) => [`font-size-${t}`, `line-height-${t}`])]);
+const SHARED = new Set<string>(["radius", "space-unit", "font-family-sans", "font-family-heading", "font-weight-heading", ...TEXT_SIZES.flatMap((t) => [`font-size-${t}`, `line-height-${t}`])]);
 
 /** Lightness and chroma of each surface's tints, per theme. */
 const TINT: Record<Exclude<Surface, "primary">, Record<Theme, { l: number; c: number }>> = {
@@ -548,6 +579,7 @@ function validate(input: ThemeInput): void {
   if (input.font !== undefined && !FONTS.some((f) => f.id === input.font)) throw new Error(`unknown font pair: ${input.font}`);
   if (input.scale !== undefined && !SCALES.some((s) => s.id === input.scale)) throw new Error(`unknown type scale: ${input.scale}`);
   if (input.leading !== undefined && !LEADINGS.some((l) => l.id === input.leading)) throw new Error(`unknown line height: ${input.leading}`);
+  if (input.density !== undefined && !DENSITIES.some((d) => d.id === input.density)) throw new Error(`unknown density: ${input.density}`);
   if (input.headingWeight !== undefined && !HEADING_WEIGHTS.some((w) => w.value === input.headingWeight)) throw new Error(`heading weight must be 500, 600 or 700`);
   if (!(input.radius >= RADIUS.min && input.radius <= RADIUS.max)) throw new Error(`radius must be ${RADIUS.min} to ${RADIUS.max} rem`);
   for (const [surface, g] of Object.entries(input.gradients)) {
@@ -558,7 +590,7 @@ function validate(input: ThemeInput): void {
   }
 }
 
-/** Builds a theme: every colour token in both themes, the gradients, the shadows, the type and the radius. */
+/** Builds a theme: every colour token in both themes, the gradients, the shadows, the type, the density and the radius. */
 export function generateTheme(input: ThemeInput): GeneratedTheme {
   validate(input);
   const pal = palette(input.base, input.harmony);
@@ -675,6 +707,7 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     const levels = elevations(input.shadow ?? "soft", pal[0], theme);
     for (const level of ELEVATIONS) vars[`elevation-${level}`] = levels[level];
     Object.assign(vars, typography(input));
+    vars["space-unit"] = `${spaceUnit(input.density ?? "normal")}rem`;
     vars.radius = `${input.radius}rem`;
     out[theme] = vars;
   }
@@ -718,10 +751,10 @@ export function criterion(pair: Pair): string {
 const ORDER = THEME_TOKENS as readonly string[];
 
 /**
- * Typography tokens an export leaves out because the theme keeps the default:
- * the font with System, the sizes with the standard scale and line height. A
- * project that already has its own font or sizes keeps them, unless the theme
- * chooses others.
+ * Tokens an export leaves out because the theme keeps the default: the font
+ * with System, the sizes with the standard scale and line height, the spacing
+ * unit with Normal density. A project that already has its own font, sizes or
+ * spacing keeps them, unless the theme chooses others.
  */
 function leftOut(input: ThemeInput): Set<string> {
   const out = new Set<string>();
@@ -731,6 +764,7 @@ function leftOut(input: ThemeInput): Set<string> {
   if ((input.scale ?? "standard") === "standard" && (input.leading ?? "standard") === "standard") {
     for (const t of TEXT_SIZES) out.add(`font-size-${t}`).add(`line-height-${t}`);
   }
+  if ((input.density ?? "normal") === "normal") out.add("space-unit");
   return out;
 }
 
@@ -748,6 +782,7 @@ function themeMap(input: ThemeInput): Record<string, string> {
       map[`text-${t}--line-height`] = `var(--line-height-${t})`;
     }
   }
+  if (!skip.has("space-unit")) map.spacing = "var(--space-unit)";
   return map;
 }
 
@@ -783,6 +818,20 @@ function fontComment(input: ThemeInput): string {
   ].join("\n");
 }
 
+/** What a density other than Normal changes, as a comment. */
+function densityComment(input: ThemeInput): string {
+  const d = input.density ?? "normal";
+  if (d === "normal") return "";
+  return [
+    `/*`,
+    ` * Density: ${DENSITIES.find((x) => x.id === d)!.label}. --spacing, the step of every padding, gap, height and`,
+    ` * width class, is ${spaceUnit(d)}rem instead of 0.25rem. Text sizes do not change.`,
+    ` * Targets: Justified's components keep at least 24 by 24 px at any density (WCAG 2.5.8).`,
+    ` * In components of your own, check anything drawn smaller than size-7 or h-7.`,
+    ` */`,
+  ].join("\n");
+}
+
 /** The theme as CSS to paste after Justified's tokens, or in place of shadcn's theme block. */
 export function themeToCss(theme: GeneratedTheme, name: string): string {
   const results = checkTheme(theme);
@@ -795,7 +844,7 @@ export function themeToCss(theme: GeneratedTheme, name: string): string {
   const skip = leftOut(theme.input);
   const map = themeMap(theme.input);
   const mapping = [
-    `/* Tailwind's shadow sizes${map["font-sans"] ? ", fonts" : ""}${map["text-base"] ? " and text sizes" : ""} read the theme.`,
+    `/* Tailwind's shadow sizes${map["font-sans"] ? ", fonts" : ""}${map["text-base"] ? ", text sizes" : ""}${map.spacing ? ", spacing" : ""} read the theme.`,
     `   Leave this out if you import Justified's theme.css, which already maps them. */`,
     `@theme inline {`,
     ...Object.entries(map).map(([k, v]) => `  --${k}: ${v};`),
@@ -803,7 +852,7 @@ export function themeToCss(theme: GeneratedTheme, name: string): string {
   ].join("\n");
   const hasGradient = Object.keys(theme.input.gradients).length > 0;
   return (
-    [head, fontComment(theme.input), block(":root", theme.light, "light", skip), block(".dark", theme.dark, "dark", skip), mapping, hasGradient ? USAGE : ""]
+    [head, fontComment(theme.input), densityComment(theme.input), block(":root", theme.light, "light", skip), block(".dark", theme.dark, "dark", skip), mapping, hasGradient ? USAGE : ""]
       .filter(Boolean)
       .join("\n\n") + "\n"
   );
@@ -861,6 +910,7 @@ export function encodeTheme(input: ThemeInput, name?: string): string {
   if (input.scale && input.scale !== "standard") p.set("scale", input.scale);
   if (input.leading && input.leading !== "standard") p.set("leading", input.leading);
   if (input.headingWeight && input.headingWeight !== 600) p.set("weight", String(input.headingWeight));
+  if (input.density && input.density !== "normal") p.set("density", input.density);
   for (const s of SURFACES) {
     const g = input.gradients[s.id];
     if (g) p.set(s.id, `${g.kind[0]}${Math.round(g.angle)}.${g.stops.join(".")}`);
@@ -891,6 +941,7 @@ export function decodeTheme(query: string): { input: ThemeInput; name?: string }
       scale: (p.get("scale") ?? "standard") as Scale,
       leading: (p.get("leading") ?? "standard") as Leading,
       headingWeight: Number(p.get("weight") ?? 600) as HeadingWeight,
+      density: (p.get("density") ?? "normal") as Density,
       exact: (p.get("exact") ?? "").split(",").filter((k) => /^[a-z0-9-]+:(light|dark)$/.test(k)),
     };
     validate(input);

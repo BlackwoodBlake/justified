@@ -29,10 +29,18 @@ export const fieldControl =
   `${colourTransition} ${focusRing}`;
 
 /**
- * Grows the clickable area of a small control to at least 24 px
- * (2.5.8 Target Size (Minimum)) without changing how it looks.
+ * Grows the clickable area of a small control to at least 24 by 24 px
+ * (2.5.8 Target Size (Minimum)) without changing how it looks. The area is
+ * centred on the control and measured from its padding box, so the border does
+ * not count against it. It does not scale with the theme's density, which
+ * changes the spacing unit that the control's own size is a multiple of. The
+ * size is --target-min, and never under 24 px, even with a smaller root font
+ * size. Written out in full, since Tailwind only finds whole class names.
  */
-export const targetArea = "relative after:absolute after:-inset-0.5 after:content-['']";
+export const targetArea = "relative after:absolute after:inset-[min(0px,calc((100%-max(24px,var(--target-min)))/2))] after:content-['']";
+
+/** Keeps a button at least 24 by 24 px at any density (2.5.8). */
+export const targetMin = "min-h-[max(24px,var(--target-min))] min-w-[max(24px,var(--target-min))]";
 
 /**
  * Dialogs (dialog.tsx, alert-dialog.tsx). The backdrop dims the page in both

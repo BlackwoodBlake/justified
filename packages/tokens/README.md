@@ -38,6 +38,10 @@ The motion durations stay the same when someone asks their system for less motio
 
 Body text is `--font-family-sans` at `--font-size-base`, 1rem, with a line height of 1.5. Headings have their own `--font-family-heading` and `--font-weight-heading`, which default to the text's family and 600; use them with `font-heading font-(--font-weight-heading)`. Justified's dialog titles do. All sizes are in rem, so they follow the browser's text size setting.
 
+## Space and density
+
+`--space-unit` is the step that every padding, gap, height and width is a multiple of. `theme.css` maps it to Tailwind's `--spacing`, so `p-4` is four units. It is 0.25rem (4 px) by default; a compact theme makes it 0.21875rem and a spacious one 0.28125rem. Text sizes have their own tokens and do not change with it. `--target-min` is 24 px in rem and is not a multiple of the unit, so Justified's components keep every target at 24 by 24 px or more at any density ([2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum)).
+
 ## Generate a theme in code
 
 ```js
@@ -48,7 +52,7 @@ console.log(contrastSummary(checkTheme(theme))); // "All 64 pairs meet WCAG cont
 console.log(themeToCss(theme, "Lagoon"));
 ```
 
-`shadow` takes `"none"`, `"soft"` (the default), `"raised"` or `"crisp"`. `font` takes a pair from `FONTS` (`"system"` by default; every other is free under the SIL Open Font License, and `fontSources` says where to load it), `scale` takes `"compact"`, `"standard"` or `"expressive"`, `leading` takes `"standard"` or `"relaxed"`, and `headingWeight` takes 500, 600 or 700. Every choice keeps body text at 1rem with a line height of at least 1.5. The generator keeps a colour that already meets its pairs and moves any other to the nearest lightness that does. `exact` keeps a colour as chosen anyway, and the check then counts the pairs below the bar.
+`shadow` takes `"none"`, `"soft"` (the default), `"raised"` or `"crisp"`. `font` takes a pair from `FONTS` (`"system"` by default; every other is free under the SIL Open Font License, and `fontSources` says where to load it), `scale` takes `"compact"`, `"standard"` or `"expressive"`, `leading` takes `"standard"` or `"relaxed"`, `headingWeight` takes 500, 600 or 700, and `density` takes `"compact"`, `"normal"` (the default) or `"spacious"`. Every choice keeps body text at 1rem with a line height of at least 1.5. The generator keeps a colour that already meets its pairs and moves any other to the nearest lightness that does. `exact` keeps a colour as chosen anyway, and the check then counts the pairs below the bar.
 
 If you use the shadcn CLI, you can add the theme from the registry instead, which copies the values into your own CSS: [Use with shadcn](https://blackwoodblake.com/design-system/get-started/shadcn/). To use your own colours, see [Change the theme](https://blackwoodblake.com/design-system/get-started/theming/).
 

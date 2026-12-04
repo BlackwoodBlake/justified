@@ -1,6 +1,6 @@
 {
   "name": "Graphite",
-  "description": "Near-neutral grey-blue on lightly tinted surfaces, flat, in Inter with a compact scale, for dense work screens.",
+  "description": "Near-neutral grey-blue on lightly tinted surfaces, flat, in Inter with a compact scale and compact spacing, for dense work screens.",
   "input": {
     "base": "#3a4a5c",
     "harmony": "monochromatic",
@@ -10,6 +10,7 @@
     "shadow": "none",
     "font": "inter",
     "scale": "compact",
+    "density": "compact",
     "exact": []
   }
 }
