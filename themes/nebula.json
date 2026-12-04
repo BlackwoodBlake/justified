@@ -1,6 +1,6 @@
 {
   "name": "Nebula",
-  "description": "Violet through magenta on the button, with a radial glow in the hero.",
+  "description": "Violet through magenta on the button, a radial glow in the hero and big Geist headings.",
   "input": {
     "base": "#6d28d9",
     "harmony": "triad",
@@ -25,6 +25,8 @@
         ]
       }
     },
+    "font": "geist",
+    "scale": "expressive",
     "exact": []
   }
 }

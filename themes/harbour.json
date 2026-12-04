@@ -1,12 +1,13 @@
 {
   "name": "Harbour",
-  "description": "Deep sea blue for actions, with warm rust and sand among the chart colours.",
+  "description": "Deep sea blue for actions, warm rust and sand among the chart colours, in Atkinson Hyperlegible.",
   "input": {
     "base": "#1f5f8b",
     "harmony": "complementary",
     "radius": 0.5,
     "tint": false,
     "gradients": {},
+    "font": "atkinson",
     "exact": []
   }
 }

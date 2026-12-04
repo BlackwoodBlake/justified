@@ -39,8 +39,10 @@
 
   --font-sans: var(--font-family-sans);
   --font-mono: var(--font-family-mono);
+  --font-heading: var(--font-family-heading);
   /* Weights: tokens.css already uses Tailwind's names (--font-weight-*),
-     so font-medium and the others read them directly. */
+     so font-medium and the others read them directly. The heading weight
+     has no Tailwind name: use font-(--font-weight-heading). */
   --text-xs: var(--font-size-xs);
   --text-xs--line-height: var(--line-height-xs);
   --text-sm: var(--font-size-sm);

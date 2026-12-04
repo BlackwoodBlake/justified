@@ -7,7 +7,9 @@
  * and the primary button (rest, hover and pressed). The neutrals and the
  * status colours stay Justified's own; the neutrals can take a faint tint of
  * the base. A shadow style gives four elevation levels (controls, cards,
- * popovers, dialogs) in a colour taken from the base.
+ * popovers, dialogs) in a colour taken from the base. Typography is a font
+ * pair from a short list of free fonts, a type scale, a line height and a
+ * heading weight; body text stays 16 px with a line height of at least 1.5.
  *
  * Every colour the generator picks is moved, if it must be, to the nearest
  * lightness that meets its pairs in src/contrast.ts. When someone keeps a
@@ -135,6 +137,95 @@ export type ShadowStyle = (typeof SHADOWS)[number]["id"];
  */
 export const ELEVATIONS = ["xs", "sm", "md", "lg"] as const;
 
+// ------------------------------------------------------------ typography
+
+const SANS_STACK = `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
+const SERIF_STACK = `ui-serif, Georgia, Cambria, "Times New Roman", serif`;
+
+/**
+ * The fonts a theme can use. Each is free under the SIL Open Font License,
+ * on Google Fonts and as a self-hosted npm package from Fontsource, and
+ * covers the weights 400 to 700. No commercial fonts.
+ */
+export const FONT_FAMILIES = {
+  Inter: { kind: "sans", npm: "@fontsource-variable/inter" },
+  Geist: { kind: "sans", npm: "@fontsource-variable/geist" },
+  "Atkinson Hyperlegible Next": { kind: "sans", npm: "@fontsource-variable/atkinson-hyperlegible-next" },
+  Manrope: { kind: "sans", npm: "@fontsource-variable/manrope" },
+  "Space Grotesk": { kind: "sans", npm: "@fontsource-variable/space-grotesk" },
+  "Source Sans 3": { kind: "sans", npm: "@fontsource-variable/source-sans-3" },
+  Fraunces: { kind: "serif", npm: "@fontsource-variable/fraunces" },
+  "Source Serif 4": { kind: "serif", npm: "@fontsource-variable/source-serif-4" },
+} as const;
+
+export type FontFamily = keyof typeof FONT_FAMILIES;
+
+/** Font pairs: one for headings, one for everything else. System uses the visitor's own font and downloads nothing. */
+export const FONTS = [
+  { id: "system", label: "System", heading: null, body: null, hint: "The visitor's own system font. Nothing to download, and text shows at once." },
+  { id: "inter", label: "Inter", heading: "Inter", body: "Inter", hint: "Inter for everything: neutral and easy to read on screens." },
+  { id: "geist", label: "Geist", heading: "Geist", body: "Geist", hint: "Geist for everything: clean and a little technical." },
+  {
+    id: "atkinson",
+    label: "Atkinson Hyperlegible",
+    heading: "Atkinson Hyperlegible Next",
+    body: "Atkinson Hyperlegible Next",
+    hint: "Atkinson Hyperlegible Next for everything, drawn so that letters that look alike are easy to tell apart.",
+  },
+  { id: "manrope", label: "Manrope", heading: "Manrope", body: "Manrope", hint: "Manrope for everything: open, rounded and friendly." },
+  { id: "space-grotesk", label: "Space Grotesk and Inter", heading: "Space Grotesk", body: "Inter", hint: "Space Grotesk headings with Inter text: technical with some character." },
+  { id: "fraunces", label: "Fraunces and Inter", heading: "Fraunces", body: "Inter", hint: "Fraunces serif headings with Inter text: warm and editorial." },
+  { id: "source", label: "Source Serif and Source Sans", heading: "Source Serif 4", body: "Source Sans 3", hint: "Source Serif 4 headings with Source Sans 3 text, for long, calm reading." },
+] as const satisfies readonly { id: string; label: string; heading: FontFamily | null; body: FontFamily | null; hint: string }[];
+
+export type FontPair = (typeof FONTS)[number]["id"];
+
+/** The text sizes, smallest first, as in tokens.css and Tailwind (text-xs to text-4xl). */
+export const TEXT_SIZES = ["xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl"] as const;
+type TextSize = (typeof TEXT_SIZES)[number];
+
+/** Tailwind's sizes and line heights in rem, which tokens.css uses. */
+const STANDARD_SIZES: Record<TextSize, [number, number]> = {
+  xs: [0.75, 1],
+  sm: [0.875, 1.25],
+  base: [1, 1.5],
+  lg: [1.125, 1.75],
+  xl: [1.25, 1.75],
+  "2xl": [1.5, 2],
+  "3xl": [1.875, 2.25],
+  "4xl": [2.25, 2.5],
+};
+
+/**
+ * Type scales. Standard is Tailwind's. The others multiply each step above the
+ * body size by a fixed ratio. Body text (base) stays 1rem, 16 px at the browser's
+ * default, in every scale, and xs and sm stay as they are.
+ */
+export const SCALES = [
+  { id: "compact", label: "Compact", ratio: 1.125, hint: "Small steps between sizes, for dense screens and tools." },
+  { id: "standard", label: "Standard", ratio: 0, hint: "Tailwind's sizes, the ones shadcn is drawn with." },
+  { id: "expressive", label: "Expressive", ratio: 1.25, hint: "Large steps, for big headings on marketing pages." },
+] as const;
+
+export type Scale = (typeof SCALES)[number]["id"];
+
+/** Line heights for running text. Body text never goes below 1.5 (WCAG 1.4.8 and 1.4.12). */
+export const LEADINGS = [
+  { id: "standard", label: "Standard", hint: "1.5 for body text." },
+  { id: "relaxed", label: "Relaxed", hint: "1.625 for body text, and more room in small text." },
+] as const;
+
+export type Leading = (typeof LEADINGS)[number]["id"];
+
+/** Heading weights. None below 500, so headings stand apart from body text by more than size. */
+export const HEADING_WEIGHTS = [
+  { value: 500, label: "Medium" },
+  { value: 600, label: "Semibold" },
+  { value: 700, label: "Bold" },
+] as const;
+
+export type HeadingWeight = (typeof HEADING_WEIGHTS)[number]["value"];
+
 export type GradientSpec = {
   kind: GradientKind;
   /** Degrees, for a linear gradient. */
@@ -154,6 +245,14 @@ export type ThemeInput = {
   gradients: Partial<Record<Surface, GradientSpec>>;
   /** The shadow style. Soft when left out, so themes made before shadows keep working. */
   shadow?: ShadowStyle;
+  /** The font pair. System when left out. */
+  font?: FontPair;
+  /** The type scale. Standard when left out. */
+  scale?: Scale;
+  /** The line height of running text. Standard when left out. */
+  leading?: Leading;
+  /** The weight of headings. 600 when left out. */
+  headingWeight?: HeadingWeight;
   /**
    * Colours kept as chosen although they miss a pair ("Use anyway"), as
    * "<role>:<theme>", for example "primary:light" or "chart-3:dark".
@@ -168,6 +267,10 @@ export const DEFAULT_INPUT: ThemeInput = {
   tint: false,
   gradients: {},
   shadow: "soft",
+  font: "system",
+  scale: "standard",
+  leading: "standard",
+  headingWeight: 600,
   exact: [],
 };
 
@@ -302,8 +405,15 @@ export const THEME_TOKENS = [
   "elevation-sm",
   "elevation-md",
   "elevation-lg",
+  "font-family-sans",
+  "font-family-heading",
+  "font-weight-heading",
+  ...TEXT_SIZES.flatMap((t) => [`font-size-${t}`, `line-height-${t}`] as const),
   "radius",
 ] as const;
+
+/** Tokens that are the same in light and dark, so they are written once, in :root. */
+const SHARED = new Set<string>(["radius", "font-family-sans", "font-family-heading", "font-weight-heading", ...TEXT_SIZES.flatMap((t) => [`font-size-${t}`, `line-height-${t}`])]);
 
 /** Lightness and chroma of each surface's tints, per theme. */
 const TINT: Record<Exclude<Surface, "primary">, Record<Theme, { l: number; c: number }>> = {
@@ -364,10 +474,81 @@ export function elevations(style: ShadowStyle, base: string, theme: Theme): Reco
   }
 }
 
+// ------------------------------------------------------------ the type
+
+const remOf = (n: number) => `${Number(n.toFixed(4))}rem`;
+const stack = (family: FontFamily) => `"${family}", "${family} Variable", ${FONT_FAMILIES[family].kind === "serif" ? SERIF_STACK : SANS_STACK}`;
+
+/** Sizes and line heights in rem for a scale and a leading. */
+export function typeSizes(scale: Scale, leading: Leading): Record<TextSize, [number, number]> {
+  const out = { ...STANDARD_SIZES };
+  const ratio = SCALES.find((s) => s.id === scale)!.ratio;
+  if (ratio) {
+    (["lg", "xl", "2xl", "3xl", "4xl"] as const).forEach((t, i) => {
+      // Sizes on whole pixels (1/16 rem); line heights on an eighth of a rem, tighter as text grows.
+      const size = Math.round(ratio ** (i + 1) * 16) / 16;
+      const lh = Math.round(size * (size <= 1.25 ? 1.4 : size <= 2 ? 1.25 : 1.15) * 8) / 8;
+      out[t] = [size, lh];
+    });
+  }
+  if (leading === "relaxed") {
+    out.xs = [0.75, 1.125];
+    out.sm = [0.875, 1.375];
+    out.base = [1, 1.625];
+  }
+  return out;
+}
+
+/** The typography tokens of a theme: the same in light and dark. */
+export function typography(input: ThemeInput): Vars {
+  const pair = FONTS.find((f) => f.id === (input.font ?? "system"))!;
+  const vars: Vars = {
+    "font-family-sans": pair.body ? stack(pair.body) : SANS_STACK,
+    // The same family as the text is written as a reference, as in tokens.css, so changing one changes both.
+    "font-family-heading": pair.heading && pair.heading !== pair.body ? stack(pair.heading) : "var(--font-family-sans)",
+    "font-weight-heading": String(input.headingWeight ?? 600),
+  };
+  const sizes = typeSizes(input.scale ?? "standard", input.leading ?? "standard");
+  for (const t of TEXT_SIZES) {
+    vars[`font-size-${t}`] = remOf(sizes[t][0]);
+    vars[`line-height-${t}`] = remOf(sizes[t][1]);
+  }
+  return vars;
+}
+
+/**
+ * The smallest text size that WCAG counts as large text in headings of this
+ * theme: at least 24 px, or at least 18.66 px (14 pt) and bold (700). Large text
+ * needs 3:1 instead of 4.5:1 (1.4.3). The check still holds every text colour
+ * to 4.5:1, since the same colours also carry body text.
+ */
+export function largeTextFrom(input: ThemeInput): { size: TextSize; px: number } | null {
+  const sizes = typeSizes(input.scale ?? "standard", input.leading ?? "standard");
+  const bold = (input.headingWeight ?? 600) >= 700;
+  for (const t of TEXT_SIZES) {
+    const px = sizes[t][0] * 16;
+    if (px >= 24 || (bold && px >= 18.66)) return { size: t, px };
+  }
+  return null;
+}
+
+/** The fonts a theme needs and where to get them: a Google Fonts stylesheet and Fontsource's npm packages. None for System. */
+export function fontSources(input: ThemeInput): { families: FontFamily[]; google: string; npm: string[] } | null {
+  const pair = FONTS.find((f) => f.id === (input.font ?? "system"))!;
+  if (!pair.heading || !pair.body) return null;
+  const families = [...new Set<FontFamily>([pair.heading, pair.body])];
+  const google = `https://fonts.googleapis.com/css2?${families.map((f) => `family=${f.replace(/ /g, "+")}:wght@400..700`).join("&")}&display=swap`;
+  return { families, google, npm: families.map((f) => FONT_FAMILIES[f].npm) };
+}
+
 function validate(input: ThemeInput): void {
   if (!isHex(input.base)) throw new Error(`base must be a hex colour: ${input.base}`);
   if (!HARMONIES.some((h) => h.id === input.harmony)) throw new Error(`unknown harmony: ${input.harmony}`);
   if (input.shadow !== undefined && !SHADOWS.some((s) => s.id === input.shadow)) throw new Error(`unknown shadow style: ${input.shadow}`);
+  if (input.font !== undefined && !FONTS.some((f) => f.id === input.font)) throw new Error(`unknown font pair: ${input.font}`);
+  if (input.scale !== undefined && !SCALES.some((s) => s.id === input.scale)) throw new Error(`unknown type scale: ${input.scale}`);
+  if (input.leading !== undefined && !LEADINGS.some((l) => l.id === input.leading)) throw new Error(`unknown line height: ${input.leading}`);
+  if (input.headingWeight !== undefined && !HEADING_WEIGHTS.some((w) => w.value === input.headingWeight)) throw new Error(`heading weight must be 500, 600 or 700`);
   if (!(input.radius >= RADIUS.min && input.radius <= RADIUS.max)) throw new Error(`radius must be ${RADIUS.min} to ${RADIUS.max} rem`);
   for (const [surface, g] of Object.entries(input.gradients)) {
     if (!g) continue;
@@ -377,7 +558,7 @@ function validate(input: ThemeInput): void {
   }
 }
 
-/** Builds a theme: every colour token in both themes, the gradients, the shadows and the radius. */
+/** Builds a theme: every colour token in both themes, the gradients, the shadows, the type and the radius. */
 export function generateTheme(input: ThemeInput): GeneratedTheme {
   validate(input);
   const pal = palette(input.base, input.harmony);
@@ -493,6 +674,7 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
 
     const levels = elevations(input.shadow ?? "soft", pal[0], theme);
     for (const level of ELEVATIONS) vars[`elevation-${level}`] = levels[level];
+    Object.assign(vars, typography(input));
     vars.radius = `${input.radius}rem`;
     out[theme] = vars;
   }
@@ -535,8 +717,42 @@ export function criterion(pair: Pair): string {
 
 const ORDER = THEME_TOKENS as readonly string[];
 
-function block(selector: string, vars: Vars, colorScheme: Theme): string {
-  const lines = ORDER.filter((t) => t in vars && (selector === ":root" || t !== "radius")).map((t) => `  --${t}: ${vars[t]};`);
+/**
+ * Typography tokens an export leaves out because the theme keeps the default:
+ * the font with System, the sizes with the standard scale and line height. A
+ * project that already has its own font or sizes keeps them, unless the theme
+ * chooses others.
+ */
+function leftOut(input: ThemeInput): Set<string> {
+  const out = new Set<string>();
+  const system = (input.font ?? "system") === "system";
+  if (system) out.add("font-family-sans").add("font-family-heading");
+  if (system && (input.headingWeight ?? 600) === 600) out.add("font-weight-heading");
+  if ((input.scale ?? "standard") === "standard" && (input.leading ?? "standard") === "standard") {
+    for (const t of TEXT_SIZES) out.add(`font-size-${t}`).add(`line-height-${t}`);
+  }
+  return out;
+}
+
+/** Tailwind theme names that read the theme's tokens, for the tokens the export carries. */
+function themeMap(input: ThemeInput): Record<string, string> {
+  const skip = leftOut(input);
+  const map: Record<string, string> = Object.fromEntries(ELEVATIONS.map((l) => [`shadow-${l}`, `var(--elevation-${l})`]));
+  if (!skip.has("font-family-sans")) {
+    map["font-sans"] = "var(--font-family-sans)";
+    map["font-heading"] = "var(--font-family-heading)";
+  }
+  if (!skip.has("font-size-base")) {
+    for (const t of TEXT_SIZES) {
+      map[`text-${t}`] = `var(--font-size-${t})`;
+      map[`text-${t}--line-height`] = `var(--line-height-${t})`;
+    }
+  }
+  return map;
+}
+
+function block(selector: string, vars: Vars, colorScheme: Theme, skip: Set<string>): string {
+  const lines = ORDER.filter((t) => t in vars && !skip.has(t) && (selector === ":root" || !SHARED.has(t))).map((t) => `  --${t}: ${vars[t]};`);
   return `${selector} {\n  color-scheme: ${colorScheme};\n${lines.join("\n")}\n}`;
 }
 
@@ -550,12 +766,22 @@ const USAGE = `/*
  * A gradient set to none is not in use.
  */`;
 
-/** Tailwind's shadow sizes read the elevation tokens; Justified's theme.css already does this. */
-const SHADOW_THEME = `/* Shadows: shadow-xs (controls), shadow-sm (cards), shadow-md (popovers) and shadow-lg (dialogs)
-   read the theme. Leave this out if you import Justified's theme.css, which already maps them. */
-@theme inline {
-${ELEVATIONS.map((l) => `  --shadow-${l}: var(--elevation-${l});`).join("\n")}
-}`;
+/** Where to load the theme's fonts, as a comment. */
+function fontComment(input: ThemeInput): string {
+  const f = fontSources(input);
+  if (!f) return "";
+  return [
+    `/*`,
+    ` * Fonts: ${f.families.join(" and ")}, free under the SIL Open Font License. Load them before this CSS,`,
+    ` * from Google Fonts in your HTML head:`,
+    ` *   <link rel="stylesheet" href="${f.google}">`,
+    ` * or self-hosted from npm:`,
+    ` *   npm install ${f.npm.join(" ")}`,
+    ` * and import each package in your main CSS or JavaScript file.`,
+    ` * Headings use the class font-heading with font-(--font-weight-heading).`,
+    ` */`,
+  ].join("\n");
+}
 
 /** The theme as CSS to paste after Justified's tokens, or in place of shadcn's theme block. */
 export function themeToCss(theme: GeneratedTheme, name: string): string {
@@ -566,33 +792,48 @@ export function themeToCss(theme: GeneratedTheme, name: string): string {
     ...failed.map((r) => ` *   ${r.theme}: --${r.fg} on --${r.bg} (${r.use}) is ${r.ratio.toFixed(2)}:1, needs ${r.min}:1`),
     ` * Made with https://blackwoodblake.com/design-system/theme-builder/ */`,
   ].join("\n");
+  const skip = leftOut(theme.input);
+  const map = themeMap(theme.input);
+  const mapping = [
+    `/* Tailwind's shadow sizes${map["font-sans"] ? ", fonts" : ""}${map["text-base"] ? " and text sizes" : ""} read the theme.`,
+    `   Leave this out if you import Justified's theme.css, which already maps them. */`,
+    `@theme inline {`,
+    ...Object.entries(map).map(([k, v]) => `  --${k}: ${v};`),
+    `}`,
+  ].join("\n");
   const hasGradient = Object.keys(theme.input.gradients).length > 0;
-  return [head, block(":root", theme.light, "light"), block(".dark", theme.dark, "dark"), SHADOW_THEME, hasGradient ? USAGE : ""].filter(Boolean).join("\n\n") + "\n";
+  return (
+    [head, fontComment(theme.input), block(":root", theme.light, "light", skip), block(".dark", theme.dark, "dark", skip), mapping, hasGradient ? USAGE : ""]
+      .filter(Boolean)
+      .join("\n\n") + "\n"
+  );
 }
 
-const pick = (vars: Vars) => Object.fromEntries(ORDER.filter((t) => t in vars).map((t) => [t, vars[t]]));
+const pick = (vars: Vars, skip: Set<string>) => Object.fromEntries(ORDER.filter((t) => t in vars && !skip.has(t)).map((t) => [t, vars[t]]));
 
 /** The theme as a shadcn registry item (registry:theme). */
 export function themeToRegistryItem(theme: GeneratedTheme, opts: { name: string; title: string; description: string }) {
   const results = checkTheme(theme);
-  const light = pick(theme.light);
-  const dark = pick(theme.dark);
-  delete dark.radius;
+  const skip = leftOut(theme.input);
+  const light = pick(theme.light, skip);
+  const dark = pick(theme.dark, new Set([...skip, ...SHARED]));
   const css: Record<string, unknown> = {
     ":root": { "color-scheme": "light" },
     ".dark": { "color-scheme": "dark" },
   };
   if (theme.input.gradients.background) css["@layer base"] = { body: { "background-image": "var(--background-gradient)" } };
+  const fonts = fontSources(theme.input);
+  const fontNote = fonts ? ` Fonts: ${fonts.families.join(" and ")} (SIL Open Font License); load them yourself, from Google Fonts or ${fonts.npm.join(" and ")}.` : "";
   return {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: opts.name,
     type: "registry:theme",
     title: opts.title,
-    description: `${opts.description} ${contrastSummary(results)} (WCAG 2.2, light and dark).`,
+    description: `${opts.description} ${contrastSummary(results)} (WCAG 2.2, light and dark).${fontNote}`,
     cssVars: {
       theme: {
         ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`color-chart-${n}`, `var(--chart-${n})`])),
-        ...Object.fromEntries(ELEVATIONS.map((l) => [`shadow-${l}`, `var(--elevation-${l})`])),
+        ...themeMap(theme.input),
       },
       light,
       dark,
@@ -616,6 +857,10 @@ export function encodeTheme(input: ThemeInput, name?: string): string {
   p.set("radius", String(input.radius));
   if (input.tint) p.set("tint", "1");
   if (input.shadow && input.shadow !== "soft") p.set("shadow", input.shadow);
+  if (input.font && input.font !== "system") p.set("font", input.font);
+  if (input.scale && input.scale !== "standard") p.set("scale", input.scale);
+  if (input.leading && input.leading !== "standard") p.set("leading", input.leading);
+  if (input.headingWeight && input.headingWeight !== 600) p.set("weight", String(input.headingWeight));
   for (const s of SURFACES) {
     const g = input.gradients[s.id];
     if (g) p.set(s.id, `${g.kind[0]}${Math.round(g.angle)}.${g.stops.join(".")}`);
@@ -642,6 +887,10 @@ export function decodeTheme(query: string): { input: ThemeInput; name?: string }
       tint: p.get("tint") === "1",
       gradients,
       shadow: (p.get("shadow") ?? "soft") as ShadowStyle,
+      font: (p.get("font") ?? "system") as FontPair,
+      scale: (p.get("scale") ?? "standard") as Scale,
+      leading: (p.get("leading") ?? "standard") as Leading,
+      headingWeight: Number(p.get("weight") ?? 600) as HeadingWeight,
       exact: (p.get("exact") ?? "").split(",").filter((k) => /^[a-z0-9-]+:(light|dark)$/.test(k)),
     };
     validate(input);
