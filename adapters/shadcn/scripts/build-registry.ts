@@ -22,7 +22,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { checkTheme, failures, generateTheme, REDUCED_MOTION, REDUCED_MOTION_SELECTOR, type ThemeInput, themeToRegistryItem } from "../../../packages/tokens/src/theme.ts";
+import { checkTheme, failures, FONT_FAMILIES, type FontFamily, fontRegistryItem, generateTheme, REDUCED_MOTION, REDUCED_MOTION_SELECTOR, type ThemeInput, themeToRegistryItem } from "../../../packages/tokens/src/theme.ts";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const adapter = here("../");
@@ -276,6 +276,18 @@ const index: { name: string; type: string; title: string; description: string }[
 writeFileSync(join(out, "justified-theme.json"), JSON.stringify(themeItem, null, 2) + "\n");
 index.push({ name: themeItem.name, type: themeItem.type, title: themeItem.title, description: themeItem.description });
 
+// Font items for the theme fonts that shadcn's registry does not have, at r/fonts/<name>.json, in the same form as shadcn's.
+// A theme with fonts depends on them, or on shadcn's own by name, so that shadcn add installs the fonts with the theme.
+mkdirSync(join(out, "fonts"), { recursive: true });
+for (const family of Object.keys(FONT_FAMILIES) as FontFamily[]) {
+  if (FONT_FAMILIES[family].shadcn) continue;
+  for (const role of ["body", "heading"] as const) {
+    const item = fontRegistryItem(family, role);
+    writeFileSync(join(out, "fonts", `${item.name}.json`), JSON.stringify(item, null, 2) + "\n");
+    index.push({ name: item.name, type: item.type, title: item.title, description: `${family}, free under the SIL Open Font License, for a theme's ${role === "heading" ? "headings" : "text"}.` });
+  }
+}
+
 // The gallery's themes, one item each at r/themes/<name>.json. Only themes where every pair passes are in the gallery.
 mkdirSync(join(out, "themes"), { recursive: true });
 for (const file of readdirSync(themesDir).filter((f) => f.endsWith(".json")).sort()) {
@@ -284,7 +296,7 @@ for (const file of readdirSync(themesDir).filter((f) => f.endsWith(".json")).sor
   const theme = generateTheme(data.input);
   const failed = failures(checkTheme(theme));
   if (failed.length) fail(`themes/${file}: ${failed.length} pair(s) below WCAG contrast; the gallery takes only themes where every pair passes`);
-  const item = themeToRegistryItem(theme, { name: `theme-${slug}`, title: `${data.name} theme`, description: data.description });
+  const item = themeToRegistryItem(theme, { name: `theme-${slug}`, title: `${data.name} theme`, description: data.description, registry: BASE });
   writeFileSync(join(out, "themes", `${slug}.json`), JSON.stringify(item, null, 2) + "\n");
   index.push({ name: item.name, type: item.type, title: item.title, description: item.description });
 }

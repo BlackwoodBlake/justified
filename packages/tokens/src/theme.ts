@@ -147,17 +147,19 @@ const SERIF_STACK = `ui-serif, Georgia, Cambria, "Times New Roman", serif`;
 /**
  * The fonts a theme can use. Each is free under the SIL Open Font License,
  * on Google Fonts and as a self-hosted npm package from Fontsource, and
- * covers the weights 400 to 700. No commercial fonts.
+ * covers the weights 400 to 700. No commercial fonts. `shadcn` says whether
+ * shadcn's registry has a font item for it (font-<slug> and font-heading-<slug>);
+ * for the others Justified's registry has its own, in the same form.
  */
 export const FONT_FAMILIES = {
-  Inter: { kind: "sans", npm: "@fontsource-variable/inter" },
-  Geist: { kind: "sans", npm: "@fontsource-variable/geist" },
-  "Atkinson Hyperlegible Next": { kind: "sans", npm: "@fontsource-variable/atkinson-hyperlegible-next" },
-  Manrope: { kind: "sans", npm: "@fontsource-variable/manrope" },
-  "Space Grotesk": { kind: "sans", npm: "@fontsource-variable/space-grotesk" },
-  "Source Sans 3": { kind: "sans", npm: "@fontsource-variable/source-sans-3" },
-  Fraunces: { kind: "serif", npm: "@fontsource-variable/fraunces" },
-  "Source Serif 4": { kind: "serif", npm: "@fontsource-variable/source-serif-4" },
+  Inter: { kind: "sans", npm: "@fontsource-variable/inter", shadcn: true },
+  Geist: { kind: "sans", npm: "@fontsource-variable/geist", shadcn: true },
+  "Atkinson Hyperlegible Next": { kind: "sans", npm: "@fontsource-variable/atkinson-hyperlegible-next", shadcn: false },
+  Manrope: { kind: "sans", npm: "@fontsource-variable/manrope", shadcn: true },
+  "Space Grotesk": { kind: "sans", npm: "@fontsource-variable/space-grotesk", shadcn: true },
+  "Source Sans 3": { kind: "sans", npm: "@fontsource-variable/source-sans-3", shadcn: true },
+  Fraunces: { kind: "serif", npm: "@fontsource-variable/fraunces", shadcn: false },
+  "Source Serif 4": { kind: "serif", npm: "@fontsource-variable/source-serif-4", shadcn: false },
 } as const;
 
 export type FontFamily = keyof typeof FONT_FAMILIES;
@@ -668,6 +670,53 @@ export function fontSources(input: ThemeInput): { families: FontFamily[]; google
   return { families, google, npm: families.map((f) => FONT_FAMILIES[f].npm) };
 }
 
+/** Where Justified's registry is published; its own font items are under fonts/. */
+export const REGISTRY = "https://blackwoodblake.com/design-system/r";
+
+/** The slug of a family in font item names and Fontsource packages, for example "source-serif-4". */
+export const fontSlug = (family: FontFamily) => FONT_FAMILIES[family].npm.replace("@fontsource-variable/", "");
+
+/**
+ * A shadcn font item (registry:font) for a family that shadcn's registry does
+ * not have, in the same form as shadcn's own. With `shadcn add`, it installs the
+ * Fontsource package and imports it in the CSS, or in Next.js adds the font
+ * with next/font in the root layout. It sets --font-sans, or --font-heading
+ * for the heading item.
+ */
+export function fontRegistryItem(family: FontFamily, role: "body" | "heading") {
+  const slug = fontSlug(family);
+  return {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: role === "heading" ? `font-heading-${slug}` : `font-${slug}`,
+    type: "registry:font",
+    title: role === "heading" ? `${family} (heading)` : family,
+    font: {
+      family: `'${family} Variable', ${FONT_FAMILIES[family].kind === "serif" ? "serif" : "sans-serif"}`,
+      provider: "google",
+      import: family.replace(/ /g, "_"),
+      variable: role === "heading" ? "--font-heading" : "--font-sans",
+      subsets: ["latin"],
+      dependency: FONT_FAMILIES[family].npm,
+    },
+  };
+}
+
+/**
+ * The font items a theme's registry item depends on, so that `shadcn add`
+ * installs the fonts with the theme: shadcn's own item by name where it has
+ * one, Justified's at <registry>/fonts/ otherwise. The heading gets its own
+ * item only when it differs from the text. None for System.
+ */
+export function fontDependencies(input: ThemeInput, registry: string): string[] {
+  const pair = FONTS.find((f) => f.id === (input.font ?? "system"))!;
+  if (!pair.heading || !pair.body) return [];
+  const item = (family: FontFamily, role: "body" | "heading") => {
+    const name = fontRegistryItem(family, role).name;
+    return FONT_FAMILIES[family].shadcn ? name : `${registry.replace(/\/$/, "")}/fonts/${name}.json`;
+  };
+  return pair.heading === pair.body ? [item(pair.body, "body")] : [item(pair.body, "body"), item(pair.heading, "heading")];
+}
+
 function validate(input: ThemeInput): void {
   if (!isHex(input.base)) throw new Error(`base must be a hex colour: ${input.base}`);
   if (!HARMONIES.some((h) => h.id === input.harmony)) throw new Error(`unknown harmony: ${input.harmony}`);
@@ -1003,9 +1052,11 @@ export function themeToCss(theme: GeneratedTheme, name: string): string {
 const pick = (vars: Vars, skip: Set<string>) => Object.fromEntries(ORDER.filter((t) => t in vars && !skip.has(t)).map((t) => [t, vars[t]]));
 
 /** The theme as a shadcn registry item (registry:theme). */
-export function themeToRegistryItem(theme: GeneratedTheme, opts: { name: string; title: string; description: string }) {
+export function themeToRegistryItem(theme: GeneratedTheme, opts: { name: string; title: string; description: string; registry?: string }) {
   const results = checkTheme(theme);
-  const skip = leftOut(theme.input);
+  const fontDeps = fontDependencies(theme.input, opts.registry ?? REGISTRY);
+  // With fonts, the font items set --font-sans and --font-heading where the font is loaded, so the theme leaves them alone.
+  const skip = new Set([...leftOut(theme.input), ...(fontDeps.length ? ["font-family-sans", "font-family-heading"] : [])]);
   const light = pick(theme.light, skip);
   const dark = pick(theme.dark, new Set([...skip, ...SHARED]));
   const css: Record<string, unknown> = {
@@ -1015,7 +1066,13 @@ export function themeToRegistryItem(theme: GeneratedTheme, opts: { name: string;
   if (theme.input.gradients.background) css["@layer base"] = { body: { "background-image": "var(--background-gradient)" } };
   css["@media (prefers-reduced-motion: reduce)"] = { [REDUCED_MOTION_SELECTOR]: REDUCED_MOTION };
   const fonts = fontSources(theme.input);
-  const fontNote = fonts ? ` Fonts: ${fonts.families.join(" and ")} (SIL Open Font License); load them yourself, from Google Fonts or ${fonts.npm.join(" and ")}.` : "";
+  const fontNote = fonts ? ` Installs its fonts, ${fonts.families.join(" and ")} (SIL Open Font License).` : "";
+  const map = themeMap(theme.input);
+  if (fontDeps.length) {
+    delete map["font-sans"];
+    if (fonts!.families.length === 1) map["font-heading"] = "var(--font-sans)";
+    else delete map["font-heading"];
+  }
   return {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: opts.name,
@@ -1025,12 +1082,13 @@ export function themeToRegistryItem(theme: GeneratedTheme, opts: { name: string;
     cssVars: {
       theme: {
         ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`color-chart-${n}`, `var(--chart-${n})`])),
-        ...themeMap(theme.input),
+        ...map,
       },
       light,
       dark,
     },
     css,
+    ...(fontDeps.length ? { registryDependencies: fontDeps } : {}),
   };
 }
 
