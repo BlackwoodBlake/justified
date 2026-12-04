@@ -190,6 +190,46 @@ for (const [library, id] of Object.entries(LIBRARIES)) {
       await button(page, "Preview").click();
       await expect(page.getByTestId("sent")).toHaveText("Sent 0 times.");
     });
+
+    // The theme builder's densities scale the spacing unit (--space-unit, Tailwind's --spacing): compact 0.875,
+    // normal 1, spacious 1.125. A 24 by 24 px square must fit inside what responds to the pointer at each (ACT-006).
+    for (const [density, unit] of Object.entries({ compact: "0.21875rem", normal: "0.25rem", spacious: "0.28125rem" })) {
+      test(`targets: every control keeps 24 by 24 px at ${density} density`, async ({ page }) => {
+        await open(page, id);
+        await page.addStyleTag({ content: `:root { --space-unit: ${unit}; }` });
+        const controls = page.locator("#storybook-root").getByRole(/** @type {any} */ ("button")).or(page.locator("#storybook-root [role=checkbox], #storybook-root [role=radio], #storybook-root [role=switch], #storybook-root input:not([type=hidden]):not([aria-hidden=true])"));
+        const sizes = await controls.evaluateAll((els) =>
+          els
+            .filter((el) => el.getClientRects().length > 0)
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              const cx = r.left + r.width / 2;
+              const cy = r.top + r.height / 2;
+              const on = (/** @type {number} */ x, /** @type {number} */ y) => {
+                const hit = document.elementFromPoint(x, y);
+                return !!hit && (hit === el || el.contains(hit));
+              };
+              // The span that responds through the centre, each way. Hit testing works on whole
+              // pixels, so a span is exact to about half a pixel: 23.5 tells 24 from 22.
+              const span = (/** @type {(d: number) => [number, number]} */ at) => {
+                let lo = 0;
+                let hi = 0;
+                while (lo < 40 && on(...at(-(lo + 0.25)))) lo += 0.25;
+                while (hi < 40 && on(...at(hi + 0.25))) hi += 0.25;
+                return lo + hi + 0.25;
+              };
+              const width = span((d) => [cx + d, cy]);
+              const height = span((d) => [cx, cy + d]);
+              // And no hole in the square: every point a little inside it responds.
+              let holes = 0;
+              for (let x = cx - 11; x <= cx + 11; x += 0.5) for (let y = cy - 11; y <= cy + 11; y += 0.5) if (!on(x, y)) holes++;
+              return { name: el.getAttribute("aria-label") || el.textContent?.trim() || el.getAttribute("role") || el.tagName, width, height, holes };
+            }),
+        );
+        expect(sizes.length).toBeGreaterThan(8);
+        expect(sizes.filter((s) => s.width < 23.5 || s.height < 23.5 || s.holes > 0)).toEqual([]);
+      });
+    }
   });
 }
 

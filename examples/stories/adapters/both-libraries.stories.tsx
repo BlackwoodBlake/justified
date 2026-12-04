@@ -11,6 +11,7 @@ import * as RadixButton from "@blackwoodblake/justified-shadcn/button";
 import { Checkbox as RadixCheckbox } from "@blackwoodblake/justified-shadcn/checkbox";
 import * as RadixDialog from "@blackwoodblake/justified-shadcn/dialog";
 import { Field, FieldSet } from "@blackwoodblake/justified-shadcn/field";
+import { CloseIcon } from "@blackwoodblake/justified-shadcn/icons";
 import * as RadixHoverCard from "@blackwoodblake/justified-shadcn/hover-card";
 import { Input } from "@blackwoodblake/justified-shadcn/input";
 import * as RadixRadio from "@blackwoodblake/justified-shadcn/radio-group";
@@ -37,7 +38,7 @@ type Story = StoryObj<typeof meta>;
 /* What differs between the two is only how the parts are imported. */
 type Kit = {
   buttonVariants: typeof RadixButton.buttonVariants;
-  Button: ComponentType<{ children: ReactNode; onClick?: () => void; variant?: "outline" | "destructive" }>;
+  Button: ComponentType<{ children: ReactNode; onClick?: () => void; variant?: "outline" | "destructive" | "ghost"; size?: "icon-xs"; "aria-label"?: string }>;
   Dialog: typeof RadixDialog & typeof BaseDialog;
   AlertDialog: typeof RadixAlertDialog & typeof BaseAlertDialog;
   Tooltip: typeof RadixTooltip & typeof BaseTooltip;
@@ -208,8 +209,12 @@ function Page({ kit }: { kit: Kit }) {
             </R.RadioGroup>
           </FieldSet>
           {/* A Button in a form does not send it unless it says type="submit". */}
-          <div className="flex gap-3">
+          <div className="flex items-center gap-3">
             <Button variant="outline">Preview</Button>
+            {/* The smallest button size, which still keeps 24 by 24 px in a compact theme. */}
+            <Button variant="ghost" size="icon-xs" aria-label="Clear the form">
+              <CloseIcon />
+            </Button>
           </div>
           <p className="m-0 text-sm" data-testid="sent">
             Sent {sent} times.

@@ -1,6 +1,6 @@
 {
   "name": "Slate",
-  "description": "Blue-grey in one hue at several strengths, square corners and no shadows, for admin tools.",
+  "description": "Blue-grey in one hue at several strengths, square corners, no shadows and compact spacing, for admin tools.",
   "input": {
     "base": "#475569",
     "harmony": "monochromatic",
@@ -8,6 +8,7 @@
     "tint": true,
     "gradients": {},
     "shadow": "none",
+    "density": "compact",
     "exact": []
   }
 }

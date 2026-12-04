@@ -32,6 +32,8 @@ import {
   type ThemeInput,
   themeToCss,
   themeToRegistryItem,
+  DENSITIES,
+  spaceUnit,
 } from "../src/theme.ts";
 
 const tokens = parseThemes(readFileSync(fileURLToPath(new URL("../tokens.css", import.meta.url)), "utf8"));
@@ -111,7 +113,7 @@ test("gradient tokens are written and read in oklab with opaque hex stops", () =
 });
 
 test("the link holds the whole theme", () => {
-  const input: ThemeInput = { base: "#e11d48", harmony: "triad", radius: 0.75, tint: true, gradients: ALL, shadow: "crisp", font: "fraunces", scale: "expressive", leading: "relaxed", headingWeight: 700, exact: ["chart-2:dark"] };
+  const input: ThemeInput = { base: "#e11d48", harmony: "triad", radius: 0.75, tint: true, gradients: ALL, shadow: "crisp", font: "fraunces", scale: "expressive", leading: "relaxed", headingWeight: 700, density: "compact", exact: ["chart-2:dark"] };
   const back = decodeTheme(encodeTheme(input, "Rose"));
   assert.deepEqual(back, { input, name: "Rose" });
   // Soft is the default, so a link without a shadow, made before shadows, opens as soft.
@@ -120,6 +122,8 @@ test("the link holds the whole theme", () => {
   assert.equal(decodeTheme("base=2346b0&shadow=huge"), null);
   assert.equal(decodeTheme("base=2346b0&font=comic"), null);
   assert.equal(decodeTheme("base=2346b0&weight=300"), null);
+  assert.equal(decodeTheme("base=2346b0&density=tiny"), null);
+  assert.equal(decodeTheme("base=2346b0&harmony=triad&radius=0.5")?.input.density, "normal");
   assert.equal(decodeTheme("base=zzzzzz"), null);
   assert.equal(decodeTheme("base=2346b0&radius=9"), null);
 });
@@ -247,4 +251,35 @@ test("exports leave out the typography a theme does not change", () => {
   assert.equal(item2.cssVars.theme["font-heading"], "var(--font-family-heading)");
   assert.ok("font-size-4xl" in item2.cssVars.light && !("font-size-4xl" in item2.cssVars.dark));
   assert.match(item2.description, /load them yourself/);
+});
+
+test("the default input gives tokens.css's spacing unit", () => {
+  assert.equal(generateTheme(DEFAULT_INPUT).light["space-unit"], tokens.light["space-unit"]);
+});
+
+test("every density keeps a 32 px control above the 24 px target minimum and changes no contrast result", () => {
+  const plain = checkTheme(generateTheme(DEFAULT_INPUT));
+  for (const d of DENSITIES) {
+    // shadcn's smallest buttons are h-8 (8 units); Justified's components hold 24 px on their own (adapters.spec.js).
+    assert.ok(spaceUnit(d.id) * 16 * 8 >= 24, `${d.id}: h-8`);
+    const t = generateTheme({ ...DEFAULT_INPUT, density: d.id });
+    assert.equal(t.light["space-unit"], `${spaceUnit(d.id)}rem`);
+    assert.deepEqual(checkTheme(t), plain, d.id);
+  }
+  assert.equal(spaceUnit("normal"), 0.25);
+});
+
+test("exports carry the spacing unit only when the density is not normal", () => {
+  const plain = generateTheme(DEFAULT_INPUT);
+  assert.ok(!themeToCss(plain, "Plain").includes("space-unit"));
+  assert.ok(!("spacing" in themeToRegistryItem(plain, { name: "x", title: "X", description: "A test." }).cssVars.theme));
+
+  const compact = generateTheme({ ...DEFAULT_INPUT, density: "compact" });
+  const css = themeToCss(compact, "Compact");
+  assert.equal(css.match(/--space-unit: 0.21875rem;/g)?.length, 1);
+  assert.match(css, /--spacing: var\(--space-unit\);/);
+  assert.match(css, /Density: Compact/);
+  const item = themeToRegistryItem(compact, { name: "x", title: "X", description: "A test." });
+  assert.equal(item.cssVars.theme.spacing, "var(--space-unit)");
+  assert.ok("space-unit" in item.cssVars.light && !("space-unit" in item.cssVars.dark));
 });

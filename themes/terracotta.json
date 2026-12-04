@@ -1,6 +1,6 @@
 {
   "name": "Terracotta",
-  "description": "Clay red-orange with its warm neighbours, raised cards and Manrope with relaxed lines, for friendly consumer products.",
+  "description": "Clay red-orange with its warm neighbours, raised cards and Manrope with relaxed lines and spacious padding, for friendly consumer products.",
   "input": {
     "base": "#b5532f",
     "harmony": "analogous",
@@ -10,6 +10,7 @@
     "shadow": "raised",
     "font": "manrope",
     "leading": "relaxed",
+    "density": "spacious",
     "exact": []
   }
 }

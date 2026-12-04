@@ -2,7 +2,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
-import { colourTransition, focusRing } from "../lib/styles";
+import { colourTransition, focusRing, targetArea, targetMin } from "../lib/styles";
 import { cn } from "../lib/utils";
 
 /*
@@ -29,10 +29,13 @@ import { cn } from "../lib/utils";
  *
  * The filled and outline variants carry the theme's shadow for controls (shadow-xs), which is
  * flat unless the theme's shadow style gives controls one. The label carries the meaning, never the shadow.
+ *
+ * Sizes are multiples of the spacing unit, so they follow the theme's density. targetMin keeps even
+ * icon-xs at 24 by 24 px or more when a compact theme shrinks the unit (2.5.8, ACT-006).
  */
 export const buttonVariants = cva(
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium " +
-    `${colourTransition} ${focusRing} ` +
+    `${colourTransition} ${focusRing} ${targetMin} ` +
     "disabled:cursor-not-allowed disabled:opacity-50 " +
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
@@ -74,7 +77,8 @@ export const buttonVariants = cva(
         // A square button for one icon. Give it a name with aria-label (ACT-001b).
         icon: "size-10 px-0",
         // The other icon sizes shadcn has, matching sm and lg. The smallest is 24 by 24 pixels, the least ACT-006 allows.
-        "icon-xs": "size-6 px-0",
+        // 24 px with rounded corners: a 24 px square does not fit inside, so it gets a square target area too.
+        "icon-xs": `size-6 px-0 ${targetArea}`,
         "icon-sm": "size-9 px-0",
         "icon-lg": "size-11 px-0",
       },

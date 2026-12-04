@@ -91,7 +91,7 @@
     "title": "Make every pointer target at least 24 by 24 pixels, or pass the 24-pixel spacing test",
     "level": "rule",
     "verdict": "Requirement",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "decided",
     "wcag": [
       {
