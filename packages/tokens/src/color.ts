@@ -137,3 +137,50 @@ export function hueDistance(a: number, b: number): number {
   const d = Math.abs(a - b) % 360;
   return d > 180 ? 360 - d : d;
 }
+
+// ------------------------------------------------------------- parsing
+
+const num = (s: string, percentOf = 1) => (s.endsWith("%") ? (parseFloat(s) / 100) * percentOf : parseFloat(s));
+const hue = (s: string) => {
+  const v = parseFloat(s);
+  if (s.endsWith("turn")) return v * 360;
+  if (s.endsWith("rad")) return (v * 180) / Math.PI;
+  return v;
+};
+
+function hslToRgb(h: number, s: number, l: number): Rgb {
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return [f(0), f(8), f(4)];
+}
+
+/**
+ * A CSS colour as "#rrggbb", or null when it is not one this reads: hex,
+ * rgb(), hsl(), oklch() and oklab(), in the comma or the space syntax, and the
+ * bare HSL channels of shadcn's older themes ("222.2 84% 4.9%"). Alpha is
+ * ignored. A colour outside sRGB is brought inside it.
+ */
+export function parseColor(value: string): string | null {
+  const v = value.trim().toLowerCase();
+  if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(v)) return rgbToHex(hexToRgb(v));
+  const fn = v.match(/^(rgba?|hsla?|oklch|oklab)\(\s*([^)]*)\)$/);
+  const bare = !fn && v.match(/^(-?[\d.]+(?:deg)?)\s+([\d.]+%)\s+([\d.]+%)$/);
+  if (bare) return rgbToHex(hslToRgb(hue(bare[1]), num(bare[2]), num(bare[3])));
+  if (!fn) return null;
+  const parts = fn[2].split(/[\s,/]+/).filter(Boolean);
+  if (parts.length < 3 || parts.slice(0, 3).some((p) => Number.isNaN(parseFloat(p)))) return null;
+  const [a, b, c] = parts;
+  switch (fn[1]) {
+    case "rgb":
+    case "rgba":
+      return rgbToHex([a, b, c].map((p) => (p.endsWith("%") ? num(p) : parseFloat(p) / 255)) as Rgb);
+    case "hsl":
+    case "hsla":
+      return rgbToHex(hslToRgb(hue(a), num(b, 1) > 1 ? num(b) / 100 : num(b), num(c, 1) > 1 ? num(c) / 100 : num(c)));
+    case "oklch":
+      return lchToHex({ l: num(a), c: num(b, 0.4), h: hue(c) });
+    default:
+      return oklabToHex([num(a), num(b, 0.4), num(c, 0.4)]);
+  }
+}

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { hexToOklab, mixOklab, oklabToHex, ratio } from "../src/color.ts";
+import { hexToLch, hexToOklab, mixOklab, oklabToHex, parseColor, ratio } from "../src/color.ts";
 import { parseThemes } from "../src/contrast.ts";
 import { gradientCss, parseGradient, worstPoint } from "../src/gradient.ts";
 import {
@@ -21,6 +21,7 @@ import {
   fontRegistryItem,
   fontSources,
   HEADING_WEIGHTS,
+  importTheme,
   largeTextFrom,
   LEADINGS,
   NEUTRALS,
@@ -388,4 +389,104 @@ test("exports carry the motion only when the theme changes it", () => {
   const item = themeToRegistryItem(calm, { name: "x", title: "X", description: "A test." });
   assert.equal(item.cssVars.theme["ease-enter"], "var(--motion-ease-enter)");
   assert.ok("motion-ease-enter" in item.cssVars.light && !("motion-ease-enter" in item.cssVars.dark));
+});
+
+test("parseColor reads hex, rgb, hsl, oklch, oklab and shadcn's bare HSL", () => {
+  assert.equal(parseColor("#2346B0"), "#2346b0");
+  assert.equal(parseColor("#fff"), "#ffffff");
+  assert.equal(parseColor("#2346b080"), "#2346b0");
+  assert.equal(parseColor("rgb(35, 70, 176)"), "#2346b0");
+  assert.equal(parseColor("rgb(35 70 176 / 50%)"), "#2346b0");
+  assert.equal(parseColor("hsl(0, 100%, 50%)"), "#ff0000");
+  assert.equal(parseColor("hsl(120deg 100% 25%)"), "#008000");
+  assert.equal(parseColor("222.2 84% 4.9%"), parseColor("hsl(222.2, 84%, 4.9%)"));
+  assert.equal(parseColor("oklch(1 0 0)"), "#ffffff");
+  assert.equal(parseColor("oklch(0% 0 0)"), "#000000");
+  assert.equal(parseColor(`oklch(${hexToLch("#2346b0").l} ${hexToLch("#2346b0").c} ${hexToLch("#2346b0").h})`), "#2346b0");
+  assert.equal(parseColor("oklab(1 0 0)"), "#ffffff");
+  for (const bad of ["", "blue", "var(--x)", "rgb(a, b, c)", "#12", "1rem"]) assert.equal(parseColor(bad), null, bad);
+});
+
+test("own colours take the harmony's places, in order, and travel in the link", () => {
+  const input: ThemeInput = { ...DEFAULT_INPUT, base: "#2346b0", colors: ["#e0a030", "#30a0e0"] };
+  const pal = generateTheme(input).palette;
+  assert.equal(pal[0], "#2346b0");
+  assert.deepEqual(pal.slice(1, 3), ["#e0a030", "#30a0e0"]);
+  assert.deepEqual(pal.slice(3), palette("#2346b0", input.harmony).slice(3));
+  const back = decodeTheme(encodeTheme(input))!;
+  assert.deepEqual(back.input.colors, input.colors);
+  assert.equal(decodeTheme(encodeTheme(DEFAULT_INPUT))!.input.colors, undefined);
+  assert.equal(decodeTheme("base=2346b0&harmony=triad&radius=0.5&colors=zzzzzz"), null);
+});
+
+test("import reads a list of colours", () => {
+  const r = importTheme("Brand: #2346B0, #e0a030 and rgb(48 160 224); again #2346b0");
+  assert.ok(r.ok);
+  assert.equal(r.kind, "colors");
+  assert.equal(r.input.base, "#2346b0");
+  assert.deepEqual(r.input.colors, ["#e0a030", "#30a0e0"]);
+  assert.match(r.notes.join(" "), /harmony fills the palette after your 3 colours/);
+  const many = importTheme("#111111 #222222 #333333 #444444 #555555 #666666 #777777");
+  assert.ok(many.ok && many.input.colors!.length === 4 && /first five of 7/.test(many.notes.join(" ")));
+  const none = importTheme("no colours here");
+  assert.ok(!none.ok && /Found no colours/.test(none.error));
+  assert.ok(!importTheme("   ").ok);
+});
+
+test("import reads a shadcn theme as CSS, keeps the rest, and measures it as it was", () => {
+  const css = `:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --primary: oklch(0.55 0.2 260);
+  --primary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.8 0 0);
+  --chart-1: oklch(0.55 0.2 260);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+}
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --primary: oklch(0.7 0.15 260);
+}`;
+  const start = { ...DEFAULT_INPUT, font: "inter" as const };
+  const r = importTheme(css, start);
+  assert.ok(r.ok);
+  assert.equal(r.kind, "shadcn");
+  assert.equal(r.input.base, parseColor("oklch(0.55 0.2 260)"));
+  // chart-1 is the primary, so it is not repeated.
+  assert.equal(r.input.colors!.length, 2);
+  assert.equal(r.input.radius, 0.625);
+  assert.equal(r.input.font, "inter");
+  // muted-foreground at 0.8 on muted fails 4.5:1; the check saw it.
+  assert.ok(r.check!.measured > 0 && r.check!.below >= 1);
+  assert.match(r.notes.join(" "), /Greys and backgrounds stay Justified's/);
+  // shadcn's older format with bare HSL channels.
+  const old = importTheme(":root { --primary: 222.2 47.4% 11.2%; --chart-1: 12 76% 61%; }");
+  assert.ok(old.ok && old.input.base === parseColor("hsl(222.2 47.4% 11.2%)") && old.input.colors![0] === parseColor("hsl(12 76% 61%)"));
+  const noPrimary = importTheme(":root { --primary: var(--brand); }");
+  assert.ok(!noPrimary.ok && /--primary/.test(noPrimary.error));
+});
+
+test("import reads registry JSON, a Justified theme and a builder link", () => {
+  const theme = generateTheme({ ...DEFAULT_INPUT, base: "#c2410c", harmony: "triad" });
+  const item = JSON.stringify(themeToRegistryItem(theme, { name: "theme-ember", title: "Ember theme", description: "A test." }));
+  const r = importTheme(item);
+  assert.ok(r.ok && r.kind === "shadcn" && r.name === "Ember");
+  assert.equal(r.input.base, theme.light.primary);
+  // A Justified theme file holds the whole input.
+  const file = JSON.stringify({ name: "Ember", description: "x", input: { base: "#c2410c", harmony: "triad", radius: 0.75, tint: true, gradients: {}, exact: [], font: "geist" } });
+  const j = importTheme(file);
+  assert.ok(j.ok && j.kind === "justified" && j.input.font === "geist" && j.input.radius === 0.75 && j.name === "Ember");
+  assert.ok(!importTheme('{"input": {"base": "red", "harmony": "triad"}}').ok);
+  assert.ok(!importTheme("{ not json").ok);
+  assert.ok(!importTheme('{"hello": 1}').ok);
+  // A link, whole or as its query.
+  const query = encodeTheme({ ...DEFAULT_INPUT, base: "#c2410c", colors: ["#123456"] }, "Ember");
+  for (const text of [`https://blackwoodblake.com/design-system/theme-builder/#${query}`, query]) {
+    const l = importTheme(text);
+    assert.ok(l.ok && l.kind === "link" && l.input.colors![0] === "#123456" && l.name === "Ember", text);
+  }
 });
