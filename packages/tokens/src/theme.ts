@@ -18,7 +18,7 @@
  * colour that does not, the generator uses it anyway and the check counts
  * the pairs below the bar; nothing is hidden.
  */
-import { hexToLch, hexToOklab, hueDistance, isHex, lchToHex, type Lch, mixHex, ratio } from "./color.ts";
+import { hexToLch, hexToOklab, hueDistance, isHex, lchToHex, type Lch, mixHex, parseColor, ratio } from "./color.ts";
 import { GRADIENTS, measure, measurePair, NON_TEXT, PAIRS, type Pair, type Result, TEXT } from "./contrast.ts";
 import { type GradientKind, gradientCss } from "./gradient.ts";
 
@@ -352,6 +352,11 @@ export type ThemeInput = {
   /** The base colour, as hex. */
   base: string;
   harmony: Harmony;
+  /**
+   * Colours of your own, as hex, that take the place of the harmony's other
+   * four, in order. Fewer than four: the harmony fills the rest.
+   */
+  colors?: string[];
   /** Corner radius in rem. */
   radius: number;
   /** Give the neutrals a faint tint of the base colour. */
@@ -404,7 +409,7 @@ export const RADIUS = { min: 0, max: 1.5, step: 0.125 } as const;
 const clampL = (l: number) => Math.min(0.92, Math.max(0.3, l));
 
 /** Five colours around the base, by harmony. The first is always the base itself. */
-export function palette(base: string, harmony: Harmony): string[] {
+export function palette(base: string, harmony: Harmony, colors: string[] = []): string[] {
   const b = hexToLch(base);
   const at = (dh: number, dl = 0, cs = 1): string => lchToHex({ l: clampL(b.l + dl), c: b.c * cs, h: (b.h + dh + 360) % 360 });
   const rest: Record<Harmony, string[]> = {
@@ -417,7 +422,7 @@ export function palette(base: string, harmony: Harmony): string[] {
     compound: [at(30), at(180), at(210), at(0, -0.18)],
     shades: [at(0, -0.1), at(0, -0.2), at(0, 0.1), at(0, 0.2)],
   };
-  return [lchToHex(b), ...rest[harmony]];
+  return [lchToHex(b), ...rest[harmony].map((c, i) => colors[i]?.toLowerCase() ?? c)];
 }
 
 // ------------------------------------------------------------- fitting
@@ -720,6 +725,7 @@ export function fontDependencies(input: ThemeInput, registry: string): string[] 
 function validate(input: ThemeInput): void {
   if (!isHex(input.base)) throw new Error(`base must be a hex colour: ${input.base}`);
   if (!HARMONIES.some((h) => h.id === input.harmony)) throw new Error(`unknown harmony: ${input.harmony}`);
+  if (input.colors && (input.colors.length > 4 || !input.colors.every((c) => isHex(c) && c.length === 7))) throw new Error("colors takes up to four hex colours");
   if (input.shadow !== undefined && !SHADOWS.some((s) => s.id === input.shadow)) throw new Error(`unknown shadow style: ${input.shadow}`);
   if (input.font !== undefined && !FONTS.some((f) => f.id === input.font)) throw new Error(`unknown font pair: ${input.font}`);
   if (input.scale !== undefined && !SCALES.some((s) => s.id === input.scale)) throw new Error(`unknown type scale: ${input.scale}`);
@@ -740,7 +746,7 @@ function validate(input: ThemeInput): void {
 /** Builds a theme: every colour token in both themes, the gradients, the shadows, the type, the density, the motion and the radius. */
 export function generateTheme(input: ThemeInput): GeneratedTheme {
   validate(input);
-  const pal = palette(input.base, input.harmony);
+  const pal = palette(input.base, input.harmony, input.colors);
   const baseLch = hexToLch(pal[0]);
   const adjustments: Adjustment[] = [];
   const notices: Notice[] = [];
@@ -1104,6 +1110,7 @@ export function encodeTheme(input: ThemeInput, name?: string): string {
   if (name) p.set("name", name);
   p.set("base", input.base.replace("#", "").toLowerCase());
   p.set("harmony", input.harmony);
+  if (input.colors?.length) p.set("colors", input.colors.map((c) => c.replace("#", "").toLowerCase()).join("."));
   p.set("radius", String(input.radius));
   if (input.tint) p.set("tint", "1");
   if (input.shadow && input.shadow !== "soft") p.set("shadow", input.shadow);
@@ -1136,6 +1143,7 @@ export function decodeTheme(query: string): { input: ThemeInput; name?: string }
     const input: ThemeInput = {
       base,
       harmony: (p.get("harmony") ?? "analogous") as Harmony,
+      ...(p.get("colors") ? { colors: p.get("colors")!.split(".").map((c) => `#${c}`) } : {}),
       radius: Number(p.get("radius") ?? DEFAULT_INPUT.radius),
       tint: p.get("tint") === "1",
       gradients,
@@ -1154,4 +1162,144 @@ export function decodeTheme(query: string): { input: ThemeInput; name?: string }
   } catch {
     return null;
   }
+}
+
+// ------------------------------------------------------------ importing
+
+/** What a pasted theme measured as it was, before the builder fitted it. */
+export type ImportedCheck = { measured: number; below: number };
+
+export type Imported =
+  | {
+      ok: true;
+      /** What was read: a builder link, a Justified theme (JSON), a shadcn theme (CSS or registry JSON) or a list of colours. */
+      kind: "link" | "justified" | "shadcn" | "colors";
+      input: ThemeInput;
+      name?: string;
+      /** The pasted shadcn theme's own pairs, measured as they were. */
+      check?: ImportedCheck;
+      /** Plain sentences on what was left out. */
+      notes: string[];
+    }
+  | { ok: false; error: string };
+
+const COLOUR_RE = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})\b|(?:rgba?|hsla?|oklch|oklab)\([^)]*\)/gi;
+
+/** Each colour in a text, as hex, in order, without repeats or near repeats. */
+function coloursIn(text: string): string[] {
+  const out: string[] = [];
+  for (const m of text.match(COLOUR_RE) ?? []) {
+    const hex = parseColor(m);
+    if (hex && !out.some((c) => distance(c, hex) < 0.02)) out.push(hex);
+  }
+  return out;
+}
+
+/** The custom properties in the first block that matches, with colours read as hex where they are colours. */
+function cssBlock(css: string, selector: RegExp): Record<string, string> {
+  const m = css.match(selector);
+  const vars: Record<string, string> = {};
+  if (!m) return vars;
+  for (const v of m[1].matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/gi)) vars[v[1].toLowerCase()] = v[2].trim();
+  return vars;
+}
+
+/** Measures the pairs a pasted theme has values for, as they are. Pairs it has no colour for are left out. */
+function checkPasted(themes: { light: Record<string, string>; dark?: Record<string, string> }): ImportedCheck {
+  let measured = 0;
+  let below = 0;
+  for (const theme of ["light", "dark"] as const) {
+    const raw = themes[theme];
+    if (!raw) continue;
+    const vars: Record<string, string> = {};
+    for (const [k, v] of Object.entries(raw)) {
+      const hex = parseColor(v);
+      if (hex) vars[k] = hex;
+    }
+    for (const pair of PAIRS) {
+      if (!vars[pair.fg] || !vars[pair.bg]) continue;
+      measured++;
+      if (ratio(vars[pair.fg], vars[pair.bg]) < pair.min) below++;
+    }
+  }
+  return { measured, below };
+}
+
+/** A shadcn theme's colours and radius as builder input: the primary is the base, the chart colours the palette. */
+function fromShadcn(light: Record<string, string>, dark: Record<string, string> | undefined, start: ThemeInput): Imported {
+  const base = parseColor(light.primary ?? "");
+  if (!base) return { ok: false, error: "Found no --primary colour in the theme. Paste the :root block that holds --primary, or a list of colours." };
+  const charts = [1, 2, 3, 4, 5].map((n) => parseColor(light[`chart-${n}`] ?? "")).filter((c): c is string => !!c);
+  const colors: string[] = [];
+  for (const c of charts) if (distance(c, base) >= 0.02 && !colors.some((x) => distance(x, c) < 0.02)) colors.push(c);
+  const notes = ["Greys and backgrounds stay Justified's, which are checked in light and dark."];
+  if (colors.length < 4) notes.push(`The theme has ${colors.length === 0 ? "no chart colours" : `${colors.length} chart ${colors.length === 1 ? "colour" : "colours"}`} apart from the primary, so the harmony fills the rest of the palette.`);
+  const r = (light.radius ?? "").match(/^([\d.]+)(rem|px)$/);
+  const radius = r ? Math.min(1.5, Math.round((Number(r[1]) / (r[2] === "px" ? 16 : 1)) * 8) / 8) : start.radius;
+  return {
+    ok: true,
+    kind: "shadcn",
+    input: { ...start, base, colors: colors.slice(0, 4), radius, exact: [] },
+    check: checkPasted({ light, dark: dark && Object.keys(dark).length ? { ...light, ...dark } : undefined }),
+    notes,
+  };
+}
+
+/**
+ * Reads what someone pastes into the builder: a builder link, a Justified
+ * theme or a shadcn registry item as JSON, a shadcn theme as CSS (:root and
+ * .dark), or any text with colours in it. Everything not about colour (font,
+ * shadows, density, motion) is kept from `start`, except from a link or a
+ * Justified theme, which hold a whole theme.
+ */
+export function importTheme(text: string, start: ThemeInput = DEFAULT_INPUT): Imported {
+  const t = text.trim();
+  if (!t) return { ok: false, error: "Paste something first: colours, a shadcn theme or a Justified theme." };
+
+  // A builder link, or its query string.
+  const hash = t.match(/[#?]((?:[^#?\s]*&)?base=[0-9a-f]{6}[^\s#]*)/i) ?? t.match(/^((?:[^#?\s]*&)?base=[0-9a-f]{6}[^\s#]*)$/i);
+  if (hash) {
+    const d = decodeTheme(hash[1]);
+    if (d) return { ok: true, kind: "link", input: d.input, name: d.name, notes: [] };
+  }
+
+  if (t.startsWith("{")) {
+    let data: { name?: unknown; title?: unknown; input?: unknown; cssVars?: { light?: Record<string, string>; dark?: Record<string, string> } };
+    try {
+      data = JSON.parse(t);
+    } catch {
+      return { ok: false, error: "The JSON could not be read. Paste the whole file, from the first { to the last }." };
+    }
+    if (data.input && typeof data.input === "object") {
+      const input = { ...DEFAULT_INPUT, gradients: {}, exact: [], ...(data.input as Partial<ThemeInput>) } as ThemeInput;
+      try {
+        validate(input);
+      } catch (e) {
+        return { ok: false, error: `The theme's input is not one the builder knows: ${(e as Error).message}.` };
+      }
+      return { ok: true, kind: "justified", input, name: typeof data.name === "string" ? data.name : undefined, notes: [] };
+    }
+    if (data.cssVars?.light) {
+      const r = fromShadcn(data.cssVars.light, data.cssVars.dark, start);
+      if (r.ok && typeof data.title === "string") r.name = data.title.replace(/ theme$/, "");
+      return r;
+    }
+    return { ok: false, error: "The JSON holds no theme. The builder reads a shadcn registry item with cssVars, or a Justified theme with input." };
+  }
+
+  // A shadcn theme as CSS.
+  const css = t.replace(/\/\*[\s\S]*?\*\//g, "");
+  if (/--primary\s*:/.test(css)) {
+    const light = cssBlock(css, /:root\s*\{([^}]*)\}/);
+    const dark = cssBlock(css, /\.dark[^{]*\{([^}]*)\}/);
+    return fromShadcn(Object.keys(light).length ? light : cssBlock(css, /\{([^}]*)\}/), dark, start);
+  }
+
+  // Any text with colours in it.
+  const colours = coloursIn(t);
+  if (!colours.length) return { ok: false, error: "Found no colours. Paste hex codes such as #2346b0, or rgb(), hsl() or oklch() colours, one or more." };
+  const notes: string[] = [];
+  if (colours.length > 5) notes.push(`Used the first five of ${colours.length} colours.`);
+  if (colours.length < 5) notes.push(`The harmony fills the palette after your ${colours.length === 1 ? "colour" : `${colours.length} colours`}.`);
+  return { ok: true, kind: "colors", input: { ...start, base: colours[0], colors: colours.slice(1, 5), exact: [] }, notes };
 }
