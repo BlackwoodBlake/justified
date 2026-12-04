@@ -1,6 +1,6 @@
 {
   "name": "Bloom",
-  "description": "Magenta with green partners, gradients on the button, hero and cards.",
+  "description": "Magenta with green partners, gradients on the button, hero and cards, and dialogs that spring into place.",
   "input": {
     "base": "#c026d3",
     "harmony": "split-complementary",
@@ -33,6 +33,7 @@
         ]
       }
     },
+    "curve": "lively",
     "exact": []
   }
 }

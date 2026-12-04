@@ -2,6 +2,7 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import type { ComponentProps } from "react";
 
 import { cn } from "../lib/utils";
+import { enterFadeFast } from "../lib/styles";
 
 /*
  * A tooltip built on Radix, with shadcn's API. Radix already opens it when the
@@ -44,6 +45,7 @@ export function TooltipContent({
         sideOffset={sideOffset}
         className={cn(
           "z-50 w-fit max-w-xs rounded-md bg-foreground px-3 py-1.5 text-sm text-balance text-background",
+          enterFadeFast,
           className,
         )}
         {...props}

@@ -1,6 +1,6 @@
 {
   "name": "Driftwood",
-  "description": "Weathered warm grey-brown in one hue, on faintly warm surfaces, with Source Serif headings for calm reading.",
+  "description": "Weathered warm grey-brown in one hue, on faintly warm surfaces, with Source Serif headings and calm motion for unhurried reading.",
   "input": {
     "base": "#8c7560",
     "harmony": "monochromatic",
@@ -8,6 +8,8 @@
     "tint": true,
     "gradients": {},
     "font": "source",
+    "speed": "calm",
+    "curve": "gentle",
     "exact": []
   }
 }

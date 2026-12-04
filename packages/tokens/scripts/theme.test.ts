@@ -34,9 +34,14 @@ import {
   themeToRegistryItem,
   DENSITIES,
   spaceUnit,
+  SPEEDS,
+  CURVES,
+  DURATIONS,
+  REDUCED_MOTION,
 } from "../src/theme.ts";
 
-const tokens = parseThemes(readFileSync(fileURLToPath(new URL("../tokens.css", import.meta.url)), "utf8"));
+const tokensCss = readFileSync(fileURLToPath(new URL("../tokens.css", import.meta.url)), "utf8");
+const tokens = parseThemes(tokensCss);
 const ALL: ThemeInput["gradients"] = {
   background: { kind: "linear", angle: 135, stops: [0, 1] },
   hero: { kind: "radial", angle: 0, stops: [1, 2, 3] },
@@ -113,7 +118,7 @@ test("gradient tokens are written and read in oklab with opaque hex stops", () =
 });
 
 test("the link holds the whole theme", () => {
-  const input: ThemeInput = { base: "#e11d48", harmony: "triad", radius: 0.75, tint: true, gradients: ALL, shadow: "crisp", font: "fraunces", scale: "expressive", leading: "relaxed", headingWeight: 700, density: "compact", exact: ["chart-2:dark"] };
+  const input: ThemeInput = { base: "#e11d48", harmony: "triad", radius: 0.75, tint: true, gradients: ALL, shadow: "crisp", font: "fraunces", scale: "expressive", leading: "relaxed", headingWeight: 700, density: "compact", speed: "calm", curve: "lively", exact: ["chart-2:dark"] };
   const back = decodeTheme(encodeTheme(input, "Rose"));
   assert.deepEqual(back, { input, name: "Rose" });
   // Soft is the default, so a link without a shadow, made before shadows, opens as soft.
@@ -124,6 +129,9 @@ test("the link holds the whole theme", () => {
   assert.equal(decodeTheme("base=2346b0&weight=300"), null);
   assert.equal(decodeTheme("base=2346b0&density=tiny"), null);
   assert.equal(decodeTheme("base=2346b0&harmony=triad&radius=0.5")?.input.density, "normal");
+  assert.equal(decodeTheme("base=2346b0&speed=warp"), null);
+  assert.equal(decodeTheme("base=2346b0&curve=wobbly"), null);
+  assert.equal(decodeTheme("base=2346b0&harmony=triad&radius=0.5")?.input.speed, "standard");
   assert.equal(decodeTheme("base=zzzzzz"), null);
   assert.equal(decodeTheme("base=2346b0&radius=9"), null);
 });
@@ -282,4 +290,70 @@ test("exports carry the spacing unit only when the density is not normal", () =>
   const item = themeToRegistryItem(compact, { name: "x", title: "X", description: "A test." });
   assert.equal(item.cssVars.theme.spacing, "var(--space-unit)");
   assert.ok("space-unit" in item.cssVars.light && !("space-unit" in item.cssVars.dark));
+});
+
+// ------------------------------------------------------------- motion
+
+/** The y values of a cubic-bezier(x1, y1, x2, y2). */
+const bezierY = (css: string) => {
+  const m = css.match(/^cubic-bezier\(([^)]+)\)$/);
+  assert.ok(m, css);
+  const [, y1, , y2] = m[1].split(",").map(Number);
+  return [y1, y2];
+};
+
+test("the default input gives tokens.css's motion", () => {
+  const t = generateTheme(DEFAULT_INPUT);
+  for (const d of DURATIONS) assert.equal(t.light[`motion-duration-${d}`], tokens.light[`motion-duration-${d}`], d);
+  for (const k of ["standard", "enter", "exit"]) assert.equal(t.light[`motion-ease-${k}`], tokens.light[`motion-ease-${k}`], k);
+});
+
+test("every motion preset stays under half a second, grows by step, and changes no contrast result", () => {
+  const plain = checkTheme(generateTheme(DEFAULT_INPUT));
+  for (const s of SPEEDS) {
+    const [fast, normal, slow] = s.durations;
+    assert.ok(fast < normal && normal < slow && slow < 500, s.id);
+    for (const c of CURVES) assert.deepEqual(checkTheme(generateTheme({ ...DEFAULT_INPUT, speed: s.id, curve: c.id })), plain, `${s.id} ${c.id}`);
+  }
+});
+
+test("only entrances overshoot: colour changes and exits stay within their range", () => {
+  for (const c of CURVES) {
+    for (const k of ["standard", "exit"] as const) {
+      for (const y of bezierY(c.ease[k])) assert.ok(y >= 0 && y <= 1, `${c.id} ${k}`);
+    }
+    // A small overshoot only: a dialog that grows from 96 % passes its size by under 2 %.
+    for (const y of bezierY(c.ease.enter)) assert.ok(y >= 0 && y <= 1.4, `${c.id} enter`);
+  }
+});
+
+test("tokens.css and every export turn off tw-animate-css movement under reduced motion", () => {
+  const block = tokensCss.slice(tokensCss.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(block.length > 0);
+  for (const [k, v] of Object.entries(REDUCED_MOTION)) assert.ok(block.includes(`${k}: ${v};`), `tokens.css: ${k}`);
+  for (const input of [DEFAULT_INPUT, { ...DEFAULT_INPUT, speed: "calm" as const, curve: "lively" as const }]) {
+    const t = generateTheme(input);
+    const css = themeToCss(t, "T");
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    for (const [k, v] of Object.entries(REDUCED_MOTION)) assert.ok(css.includes(`${k}: ${v};`), `css: ${k}`);
+    const item = themeToRegistryItem(t, { name: "x", title: "X", description: "A test." });
+    assert.deepEqual(Object.values(item.css["@media (prefers-reduced-motion: reduce)"] as object)[0], REDUCED_MOTION);
+  }
+  // Opacity is never reset, so fades stay.
+  assert.ok(!Object.keys(REDUCED_MOTION).some((k) => k.includes("opacity")));
+});
+
+test("exports carry the motion only when the theme changes it", () => {
+  const plain = generateTheme(DEFAULT_INPUT);
+  assert.ok(!themeToCss(plain, "Plain").includes("--motion-"));
+  assert.ok(!("ease-standard" in themeToRegistryItem(plain, { name: "x", title: "X", description: "A test." }).cssVars.theme));
+
+  const calm = generateTheme({ ...DEFAULT_INPUT, speed: "calm" });
+  const css = themeToCss(calm, "Calm");
+  assert.equal(css.match(/--motion-duration-slow: 440ms;/g)?.length, 1);
+  assert.match(css, /--default-transition-duration: var\(--motion-duration-fast\);/);
+  assert.match(css, /Motion: Calm speed/);
+  const item = themeToRegistryItem(calm, { name: "x", title: "X", description: "A test." });
+  assert.equal(item.cssVars.theme["ease-enter"], "var(--motion-ease-enter)");
+  assert.ok("motion-ease-enter" in item.cssVars.light && !("motion-ease-enter" in item.cssVars.dark));
 });

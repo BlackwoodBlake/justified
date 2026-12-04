@@ -1,6 +1,7 @@
 import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
 
 import { cn } from "../lib/utils";
+import { enterGrow } from "../lib/styles";
 
 /*
  * A hover card built on Base UI's PreviewCard, with shadcn's API for Base UI.
@@ -53,6 +54,7 @@ export function HoverCardContent({
           data-slot="hover-card-content"
           className={cn(
             "w-64 rounded-md border border-border bg-popover p-4 text-sm text-popover-foreground shadow-md outline-hidden",
+            enterGrow,
             className,
           )}
           {...props}

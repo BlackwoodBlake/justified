@@ -253,6 +253,91 @@ export function spaceUnit(density: Density): number {
   return 0.25 * DENSITIES.find((d) => d.id === density)!.factor;
 }
 
+// ------------------------------------------------------------- motion
+
+/**
+ * Motion presets: how long things take (speed) and how they move (curve). Each
+ * sets the motion tokens, which Justified's components and Tailwind's default
+ * transition read.
+ *
+ * Whatever the preset, movement stops when the person asks for reduced motion
+ * (VIS-006): the components move only under motion-safe:, and tokens.css and
+ * every export reset the movement of tw-animate-css, so shadcn's dialogs and
+ * popovers fade in place. Fades and colour changes keep their duration, since a
+ * short fade still shows that something changed.
+ */
+export const SPEEDS = [
+  { id: "brisk", label: "Brisk", durations: [90, 150, 240], hint: "Short and quick, for tools people use all day." },
+  { id: "standard", label: "Standard", durations: [120, 200, 320], hint: "120, 200 and 320 ms: quick enough to feel direct, long enough to follow." },
+  { id: "calm", label: "Calm", durations: [160, 280, 440], hint: "Slower and softer, for calm pages. Still under half a second." },
+] as const;
+
+export type Speed = (typeof SPEEDS)[number]["id"];
+
+/** The motion durations, smallest first: fast for colour and small controls, normal for popovers and dialogs, slow for large surfaces. */
+export const DURATIONS = ["fast", "normal", "slow"] as const;
+
+/** The three curves of a preset: standard for things that change in place, enter for things that appear, exit for things that leave. */
+export const CURVES = [
+  {
+    id: "standard",
+    label: "Standard",
+    ease: { standard: "cubic-bezier(0.2, 0, 0, 1)", enter: "cubic-bezier(0, 0, 0, 1)", exit: "cubic-bezier(0.3, 0, 1, 1)" },
+    hint: "Starts at once and settles softly, which feels decisive.",
+  },
+  {
+    id: "gentle",
+    label: "Gentle",
+    ease: { standard: "cubic-bezier(0.4, 0, 0.2, 1)", enter: "cubic-bezier(0, 0, 0.2, 1)", exit: "cubic-bezier(0.4, 0, 1, 1)" },
+    hint: "Eases in and out evenly, which feels smooth and quiet.",
+  },
+  {
+    id: "lively",
+    label: "Lively",
+    // Only entrances overshoot. A colour change or a switch that overshoots looks like a fault.
+    ease: { standard: "cubic-bezier(0.2, 0, 0, 1)", enter: "cubic-bezier(0.34, 1.36, 0.64, 1)", exit: "cubic-bezier(0.3, 0, 1, 1)" },
+    hint: "Dialogs and popovers grow a little past their size and settle back. Colour changes stay even.",
+  },
+] as const;
+
+export type Curve = (typeof CURVES)[number]["id"];
+
+/** The motion tokens of a theme: the same in light and dark. */
+export function motion(input: Pick<ThemeInput, "speed" | "curve">): Vars {
+  const speed = SPEEDS.find((s) => s.id === (input.speed ?? "standard"))!;
+  const curve = CURVES.find((c) => c.id === (input.curve ?? "standard"))!;
+  const vars: Vars = {};
+  DURATIONS.forEach((d, i) => (vars[`motion-duration-${d}`] = `${speed.durations[i]}ms`));
+  for (const k of ["standard", "enter", "exit"] as const) vars[`motion-ease-${k}`] = curve.ease[k];
+  return vars;
+}
+
+/**
+ * Turns off the movement of tw-animate-css, which shadcn's components animate
+ * with, when the person asks for reduced motion, and keeps its fades (VIS-006).
+ * It resets the enter and exit variables rather than the animation, so a dialog
+ * still fades in place and a sheet fades in instead of sliding. Scrolling is
+ * instant. Unlayered and important, so it wins over the utility classes.
+ */
+export const REDUCED_MOTION_SELECTOR = "*, ::before, ::after";
+export const REDUCED_MOTION: Record<string, string> = {
+  ...Object.fromEntries(
+    (["enter", "exit"] as const).flatMap((k) => [
+      [`--tw-${k}-translate-x`, "0 !important"],
+      [`--tw-${k}-translate-y`, "0 !important"],
+      [`--tw-${k}-rotate`, "0 !important"],
+      [`--tw-${k}-scale`, "1 !important"],
+    ]),
+  ),
+  "scroll-behavior": "auto !important",
+};
+
+/** REDUCED_MOTION as CSS. */
+export function reducedMotionCss(indent = ""): string {
+  const decl = Object.entries(REDUCED_MOTION).map(([k, v]) => `${indent}    ${k}: ${v};`);
+  return [`${indent}@media (prefers-reduced-motion: reduce) {`, `${indent}  ${REDUCED_MOTION_SELECTOR} {`, ...decl, `${indent}  }`, `${indent}}`].join("\n");
+}
+
 export type GradientSpec = {
   kind: GradientKind;
   /** Degrees, for a linear gradient. */
@@ -282,6 +367,10 @@ export type ThemeInput = {
   headingWeight?: HeadingWeight;
   /** The density: the spacing unit. Normal when left out. */
   density?: Density;
+  /** How long motion takes. Standard when left out. */
+  speed?: Speed;
+  /** How motion eases. Standard when left out. */
+  curve?: Curve;
   /**
    * Colours kept as chosen although they miss a pair ("Use anyway"), as
    * "<role>:<theme>", for example "primary:light" or "chart-3:dark".
@@ -301,6 +390,8 @@ export const DEFAULT_INPUT: ThemeInput = {
   leading: "standard",
   headingWeight: 600,
   density: "normal",
+  speed: "standard",
+  curve: "standard",
   exact: [],
 };
 
@@ -440,11 +531,16 @@ export const THEME_TOKENS = [
   "font-weight-heading",
   ...TEXT_SIZES.flatMap((t) => [`font-size-${t}`, `line-height-${t}`] as const),
   "space-unit",
+  ...DURATIONS.map((d) => `motion-duration-${d}` as const),
+  "motion-ease-standard",
+  "motion-ease-enter",
+  "motion-ease-exit",
   "radius",
 ] as const;
 
 /** Tokens that are the same in light and dark, so they are written once, in :root. */
-const SHARED = new Set<string>(["radius", "space-unit", "font-family-sans", "font-family-heading", "font-weight-heading", ...TEXT_SIZES.flatMap((t) => [`font-size-${t}`, `line-height-${t}`])]);
+const MOTION_TOKENS = [...DURATIONS.map((d) => `motion-duration-${d}`), "motion-ease-standard", "motion-ease-enter", "motion-ease-exit"];
+const SHARED = new Set<string>(["radius", "space-unit", ...MOTION_TOKENS, "font-family-sans", "font-family-heading", "font-weight-heading", ...TEXT_SIZES.flatMap((t) => [`font-size-${t}`, `line-height-${t}`])]);
 
 /** Lightness and chroma of each surface's tints, per theme. */
 const TINT: Record<Exclude<Surface, "primary">, Record<Theme, { l: number; c: number }>> = {
@@ -580,6 +676,8 @@ function validate(input: ThemeInput): void {
   if (input.scale !== undefined && !SCALES.some((s) => s.id === input.scale)) throw new Error(`unknown type scale: ${input.scale}`);
   if (input.leading !== undefined && !LEADINGS.some((l) => l.id === input.leading)) throw new Error(`unknown line height: ${input.leading}`);
   if (input.density !== undefined && !DENSITIES.some((d) => d.id === input.density)) throw new Error(`unknown density: ${input.density}`);
+  if (input.speed !== undefined && !SPEEDS.some((s) => s.id === input.speed)) throw new Error(`unknown motion speed: ${input.speed}`);
+  if (input.curve !== undefined && !CURVES.some((c) => c.id === input.curve)) throw new Error(`unknown motion curve: ${input.curve}`);
   if (input.headingWeight !== undefined && !HEADING_WEIGHTS.some((w) => w.value === input.headingWeight)) throw new Error(`heading weight must be 500, 600 or 700`);
   if (!(input.radius >= RADIUS.min && input.radius <= RADIUS.max)) throw new Error(`radius must be ${RADIUS.min} to ${RADIUS.max} rem`);
   for (const [surface, g] of Object.entries(input.gradients)) {
@@ -590,7 +688,7 @@ function validate(input: ThemeInput): void {
   }
 }
 
-/** Builds a theme: every colour token in both themes, the gradients, the shadows, the type, the density and the radius. */
+/** Builds a theme: every colour token in both themes, the gradients, the shadows, the type, the density, the motion and the radius. */
 export function generateTheme(input: ThemeInput): GeneratedTheme {
   validate(input);
   const pal = palette(input.base, input.harmony);
@@ -708,6 +806,7 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     for (const level of ELEVATIONS) vars[`elevation-${level}`] = levels[level];
     Object.assign(vars, typography(input));
     vars["space-unit"] = `${spaceUnit(input.density ?? "normal")}rem`;
+    Object.assign(vars, motion(input));
     vars.radius = `${input.radius}rem`;
     out[theme] = vars;
   }
@@ -753,8 +852,9 @@ const ORDER = THEME_TOKENS as readonly string[];
 /**
  * Tokens an export leaves out because the theme keeps the default: the font
  * with System, the sizes with the standard scale and line height, the spacing
- * unit with Normal density. A project that already has its own font, sizes or
- * spacing keeps them, unless the theme chooses others.
+ * unit with Normal density, the motion with Standard speed and curve. A project
+ * that already has its own font, sizes, spacing or motion keeps them, unless the
+ * theme chooses others.
  */
 function leftOut(input: ThemeInput): Set<string> {
   const out = new Set<string>();
@@ -765,8 +865,12 @@ function leftOut(input: ThemeInput): Set<string> {
     for (const t of TEXT_SIZES) out.add(`font-size-${t}`).add(`line-height-${t}`);
   }
   if ((input.density ?? "normal") === "normal") out.add("space-unit");
+  if (!hasMotion(input)) for (const t of MOTION_TOKENS) out.add(t);
   return out;
 }
+
+/** Whether the theme's motion differs from the default. */
+const hasMotion = (input: ThemeInput) => (input.speed ?? "standard") !== "standard" || (input.curve ?? "standard") !== "standard";
 
 /** Tailwind theme names that read the theme's tokens, for the tokens the export carries. */
 function themeMap(input: ThemeInput): Record<string, string> {
@@ -783,6 +887,12 @@ function themeMap(input: ThemeInput): Record<string, string> {
     }
   }
   if (!skip.has("space-unit")) map.spacing = "var(--space-unit)";
+  if (!skip.has("motion-ease-standard")) {
+    // Justified's names, and Tailwind's default transition, which plain transition classes in shadcn's components use.
+    for (const k of ["standard", "enter", "exit"]) map[`ease-${k}`] = `var(--motion-ease-${k})`;
+    map["default-transition-duration"] = "var(--motion-duration-fast)";
+    map["default-transition-timing-function"] = "var(--motion-ease-standard)";
+  }
   return map;
 }
 
@@ -832,6 +942,28 @@ function densityComment(input: ThemeInput): string {
   ].join("\n");
 }
 
+/** What a motion preset other than the default changes, as a comment. */
+function motionComment(input: ThemeInput): string {
+  if (!hasMotion(input)) return "";
+  const speed = SPEEDS.find((s) => s.id === (input.speed ?? "standard"))!;
+  const curve = CURVES.find((c) => c.id === (input.curve ?? "standard"))!;
+  return [
+    `/*`,
+    ` * Motion: ${speed.label} speed (${speed.durations.join(", ")} ms) and the ${curve.label} curve. Tailwind's default`,
+    ` * transition reads them, and ease-standard, ease-enter and ease-exit with duration-(--motion-duration-fast),`,
+    ` * -normal or -slow use them in your own components.`,
+    ` */`,
+  ].join("\n");
+}
+
+/** The reduced-motion block, with a comment. Every export carries it, whatever the motion. */
+const REDUCED_USAGE = `/*
+ * When someone asks their system for reduced motion, shadcn's dialogs, sheets and popovers
+ * fade in place instead of sliding or zooming (tw-animate-css), and scrolling is instant.
+ * In your own components, put movement under motion-safe:, for example motion-safe:translate-y-1.
+ */
+${reducedMotionCss()}`;
+
 /** The theme as CSS to paste after Justified's tokens, or in place of shadcn's theme block. */
 export function themeToCss(theme: GeneratedTheme, name: string): string {
   const results = checkTheme(theme);
@@ -844,7 +976,7 @@ export function themeToCss(theme: GeneratedTheme, name: string): string {
   const skip = leftOut(theme.input);
   const map = themeMap(theme.input);
   const mapping = [
-    `/* Tailwind's shadow sizes${map["font-sans"] ? ", fonts" : ""}${map["text-base"] ? ", text sizes" : ""}${map.spacing ? ", spacing" : ""} read the theme.`,
+    `/* Tailwind's shadow sizes${map["font-sans"] ? ", fonts" : ""}${map["text-base"] ? ", text sizes" : ""}${map.spacing ? ", spacing" : ""}${map["ease-standard"] ? ", motion" : ""} read the theme.`,
     `   Leave this out if you import Justified's theme.css, which already maps them. */`,
     `@theme inline {`,
     ...Object.entries(map).map(([k, v]) => `  --${k}: ${v};`),
@@ -852,7 +984,17 @@ export function themeToCss(theme: GeneratedTheme, name: string): string {
   ].join("\n");
   const hasGradient = Object.keys(theme.input.gradients).length > 0;
   return (
-    [head, fontComment(theme.input), densityComment(theme.input), block(":root", theme.light, "light", skip), block(".dark", theme.dark, "dark", skip), mapping, hasGradient ? USAGE : ""]
+    [
+      head,
+      fontComment(theme.input),
+      densityComment(theme.input),
+      motionComment(theme.input),
+      block(":root", theme.light, "light", skip),
+      block(".dark", theme.dark, "dark", skip),
+      mapping,
+      hasGradient ? USAGE : "",
+      REDUCED_USAGE,
+    ]
       .filter(Boolean)
       .join("\n\n") + "\n"
   );
@@ -871,6 +1013,7 @@ export function themeToRegistryItem(theme: GeneratedTheme, opts: { name: string;
     ".dark": { "color-scheme": "dark" },
   };
   if (theme.input.gradients.background) css["@layer base"] = { body: { "background-image": "var(--background-gradient)" } };
+  css["@media (prefers-reduced-motion: reduce)"] = { [REDUCED_MOTION_SELECTOR]: REDUCED_MOTION };
   const fonts = fontSources(theme.input);
   const fontNote = fonts ? ` Fonts: ${fonts.families.join(" and ")} (SIL Open Font License); load them yourself, from Google Fonts or ${fonts.npm.join(" and ")}.` : "";
   return {
@@ -911,6 +1054,8 @@ export function encodeTheme(input: ThemeInput, name?: string): string {
   if (input.leading && input.leading !== "standard") p.set("leading", input.leading);
   if (input.headingWeight && input.headingWeight !== 600) p.set("weight", String(input.headingWeight));
   if (input.density && input.density !== "normal") p.set("density", input.density);
+  if (input.speed && input.speed !== "standard") p.set("speed", input.speed);
+  if (input.curve && input.curve !== "standard") p.set("curve", input.curve);
   for (const s of SURFACES) {
     const g = input.gradients[s.id];
     if (g) p.set(s.id, `${g.kind[0]}${Math.round(g.angle)}.${g.stops.join(".")}`);
@@ -942,6 +1087,8 @@ export function decodeTheme(query: string): { input: ThemeInput; name?: string }
       leading: (p.get("leading") ?? "standard") as Leading,
       headingWeight: Number(p.get("weight") ?? 600) as HeadingWeight,
       density: (p.get("density") ?? "normal") as Density,
+      speed: (p.get("speed") ?? "standard") as Speed,
+      curve: (p.get("curve") ?? "standard") as Curve,
       exact: (p.get("exact") ?? "").split(",").filter((k) => /^[a-z0-9-]+:(light|dark)$/.test(k)),
     };
     validate(input);

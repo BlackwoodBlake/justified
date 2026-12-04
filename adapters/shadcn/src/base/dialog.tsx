@@ -2,7 +2,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { createContext, useContext, type ComponentProps } from "react";
 
 import { CloseIcon } from "../lib/icons";
-import { dialogFooter, dialogOverlay, dialogSurface } from "../lib/styles";
+import { dialogFooter, dialogOverlay, dialogSurface, enterFade, enterGrow } from "../lib/styles";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { keepFocusOnBackdrop, useDialogFocus } from "./dialog-focus";
@@ -84,8 +84,8 @@ export function DialogContent({
       data-slot="dialog-content"
       className={
         fullScreen
-          ? cn("fixed inset-0 z-50 flex flex-col bg-background text-foreground outline-none", className)
-          : cn(dialogSurface, className)
+          ? cn("fixed inset-0 z-50 flex flex-col bg-background text-foreground outline-none", enterFade, className)
+          : cn(dialogSurface, enterGrow, className)
       }
       aria-modal="true"
       {...focus}
@@ -105,7 +105,7 @@ export function DialogContent({
         </>
       ) : (
         // The content sits inside the backdrop, so a tall dialog scrolls with it.
-        <DialogPrimitive.Viewport data-slot="dialog-overlay" className={dialogOverlay} onMouseDown={keepFocusOnBackdrop}>
+        <DialogPrimitive.Viewport data-slot="dialog-overlay" className={cn(dialogOverlay, enterFade)} onMouseDown={keepFocusOnBackdrop}>
           {content}
         </DialogPrimitive.Viewport>
       )}

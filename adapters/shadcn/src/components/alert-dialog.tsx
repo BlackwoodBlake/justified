@@ -2,7 +2,7 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import type { ComponentProps } from "react";
 
 import { keepFocusOnBackdrop, useDialogFocus } from "../lib/dialog-focus";
-import { dialogFooter, dialogOverlay, dialogSurface } from "../lib/styles";
+import { dialogFooter, dialogOverlay, dialogSurface, enterFade, enterGrow } from "../lib/styles";
 import { cn } from "../lib/utils";
 import { Button, type ButtonProps } from "./button";
 
@@ -52,12 +52,12 @@ export function AlertDialogContent({
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay
         data-slot="alert-dialog-overlay"
-        className={dialogOverlay}
+        className={cn(dialogOverlay, enterFade)}
         onMouseDown={keepFocusOnBackdrop}
       >
         <AlertDialogPrimitive.Content
           data-slot="alert-dialog-content"
-          className={cn(dialogSurface, className)}
+          className={cn(dialogSurface, enterGrow, className)}
           aria-modal="true"
           {...focus}
           {...props}

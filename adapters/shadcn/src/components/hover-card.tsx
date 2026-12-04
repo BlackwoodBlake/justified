@@ -2,6 +2,7 @@ import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
 import type { ComponentProps } from "react";
 
 import { cn } from "../lib/utils";
+import { enterGrow } from "../lib/styles";
 
 /*
  * A hover card built on Radix, with shadcn's API. Radix opens it on hover and
@@ -43,6 +44,7 @@ export function HoverCardContent({
         sideOffset={sideOffset}
         className={cn(
           "z-50 w-64 rounded-md border border-border bg-popover p-4 text-sm text-popover-foreground shadow-md outline-hidden",
+          enterGrow,
           className,
         )}
         {...props}
