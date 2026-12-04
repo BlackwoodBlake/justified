@@ -19,6 +19,14 @@ export function Dashboard({ pet, onBook }) {
 
 run("navigate-with-link", rule, {
   valid: [
+    // Base UI: a link with the button look, and render with something that is not a link.
+    next(`<Link href="/appointments" className={buttonVariants()}>View appointments</Link>
+      <a href="/pets" className={buttonVariants({ variant: "outline" })}>Pets</a>
+      <Button render={<span />} nativeButton={false}>Pets</Button>
+      <Button render={<a />} nativeButton={false}>Pets</Button>
+      <Button render={(props) => { return <a {...props} href="/pets" />; }}>Pets</Button>
+      <Button render={<Link href="/pets" />} {...rest}>Pets</Button>
+      <DropdownMenuItem render={<Link href="/settings" />}>Settings</DropdownMenuItem>`, "const rest = {};"),
     // Our Do: links with button looks, and a button that books.
     next(`<Button asChild><Link href="/appointments">View appointments</Link></Button>
       <Button variant="outline" asChild><a href="https://pharmacy.example.com">Open pharmacy site</a></Button>
@@ -74,6 +82,23 @@ run("navigate-with-link", rule, {
     next(`<button role="tab" onClick={() => router.push("/a")}>A</button>`),
   ],
   invalid: [
+    // A Base UI Button that renders a link (ACT-009a, how_to_check 5).
+    {
+      code: next(`<Button render={<Link href="/appointments" />} nativeButton={false}>View appointments</Button>`),
+      errors: [{ messageId: "renderLink", data: { link: "Link" } }],
+    },
+    {
+      code: next(`<Button variant="outline" render={<a href="https://pharmacy.example.com" />}>Open pharmacy site</Button>`),
+      errors: [{ messageId: "renderLink", data: { link: "a" } }],
+    },
+    {
+      code: next(`<Button render={(props) => <a {...props} href="/pets" />} nativeButton={false}>Pets</Button>`),
+      errors: [{ messageId: "renderLink", data: { link: "a" } }],
+    },
+    {
+      code: next(`<Button {...rest} render={<Link href="/pets" />}>Pets</Button>`, "const rest = {};"),
+      errors: [{ messageId: "renderLink", data: { link: "Link" } }],
+    },
     // The Don'ts, with their values written out.
     {
       code: next(`<Button onClick={() => router.push("/appointments")}>View appointments</Button>`),

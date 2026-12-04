@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 /** A Justified id the helpers check, such as "DLG-006". */
-export type JustifiedRuleId = "DLG-001" | "DLG-006" | "DLG-007" | "FBK-004" | "FRM-012a" | "STR-001" | "VIS-006";
+export type JustifiedRuleId = "DLG-001" | "DLG-006" | "DLG-007" | "FBK-004" | "FRM-012a" | "KBD-004" | "STR-001" | "VIS-006";
 
 /** Each rule's level and verdict, as the site shows them. */
 export declare const RULES: Record<JustifiedRuleId, { level: "rule" | "guideline"; verdict: string }>;
@@ -136,3 +136,18 @@ export interface ReducedMotionOptions {
  * no content is left invisible waiting for an animation.
  */
 export declare function expectReducedMotion(page: Page, options?: ReducedMotionOptions): Promise<void>;
+
+export interface FocusAfterRemovalOptions {
+  /** Removes or hides the target, such as a press on Remove. Default: press Enter on the target. */
+  action?: (target: Locator) => Promise<void>;
+  /** How long the target may take to go, and focus to land, in milliseconds. Default 1000. */
+  timeout?: number;
+}
+
+/**
+ * KBD-004 (a guideline): focuses `target`, runs the action that removes or
+ * hides it, and checks that focus then lands on an element that is shown,
+ * not on the page body. A dialog (DLG-006), a move to another address and a
+ * target that is still shown are left alone.
+ */
+export declare function expectFocusAfterRemoval(target: Locator, options?: FocusAfterRemovalOptions): Promise<void>;

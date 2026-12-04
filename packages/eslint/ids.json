@@ -154,7 +154,7 @@
     "title": "Build a control that goes somewhere as a link and one that acts as a button, whatever it looks like",
     "level": "guideline",
     "verdict": "Insufficient evidence (1 of 3 judges spoke)",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "status": "decided",
     "replaces": [
       "ACT-009b"
@@ -618,7 +618,7 @@
     "level": "guideline",
     "verdict": "Insufficient evidence (1 of 3 judges spoke)",
     "version": "1.0.0",
-    "status": "proposed"
+    "status": "decided"
   },
   {
     "id": "LAY-001",

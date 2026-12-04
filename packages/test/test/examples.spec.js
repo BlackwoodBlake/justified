@@ -17,6 +17,7 @@ import { expect, test } from "@playwright/test";
 import {
   expectAnnounced,
   expectEscapeCloses,
+  expectFocusAfterRemoval,
   expectFocusInside,
   expectFocusReturns,
   expectNoContextChangeOnInput,
@@ -247,6 +248,45 @@ const SCENARIOS = {
     async check(page, id) {
       await open(page, id);
       await expectNoContextChangeOnInput(page.getByRole("checkbox", { name: "Garden" }));
+    },
+  },
+
+  // KBD-004: focus after the focused element is removed.
+  "KBD-004/Example1": {
+    async check(page, id) {
+      const remove = (/** @type {string} */ name) => page.getByRole("button", { name: `Remove ${name}` });
+      // A line in the middle, the last line, and every line until the basket is empty.
+      await open(page, id);
+      await expectFocusAfterRemoval(remove("Rain jacket"));
+      await open(page, id);
+      await expectFocusAfterRemoval(remove("Water bottle"));
+      await open(page, id);
+      for (const name of ["Trail socks", "Rain jacket", "Water bottle"]) await expectFocusAfterRemoval(remove(name));
+      await expect(page.getByRole("heading", { name: "Your basket is empty" })).toBeFocused();
+    },
+  },
+  "KBD-004/Example2": {
+    async check(page, id) {
+      await open(page, id);
+      await expectFocusAfterRemoval(page.getByRole("button", { name: "Save search" }));
+    },
+  },
+  "KBD-004/Example3": {
+    async check(page, id) {
+      await open(page, id);
+      await expectFocusAfterRemoval(page.getByRole("button", { name: "Clear filters" }));
+    },
+  },
+  "KBD-004/Example4": {
+    async check(page, id) {
+      await open(page, id);
+      await expectFocusAfterRemoval(page.getByRole("button", { name: "Remove Trail socks" }));
+    },
+  },
+  "KBD-004/Example5": {
+    async check(page, id) {
+      await open(page, id);
+      await expectFocusAfterRemoval(page.getByRole("button", { name: "Save search" }));
     },
   },
 

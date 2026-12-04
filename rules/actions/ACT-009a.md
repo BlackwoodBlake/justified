@@ -4,7 +4,7 @@ title: Build a control that goes somewhere as a link and one that acts as a butt
 short: Link or button by job
 area: actions
 status: decided
-version: "2.0.0"
+version: "2.1.0"
 verdict: insufficient-evidence
 judges: { spoken: 1, agreeing: 1 }
 law:
@@ -30,8 +30,11 @@ how_to_check:
   - 'A `DropdownMenuItem`, `SidebarMenuButton`, pagination, breadcrumb or route tab built as a button whose handler only changes the address. Leave alone Radix `Tabs` that only mirror the open tab in a search param.'
   - 'An `<a>` or `Link` with `href="#"`, `href=""` or `href="javascript:void(0)"` and an `onClick`. Leave alone `href="#section"` that jumps to a part of the page, and a handler that only scrolls to the top.'
   - 'An `onClick` on an `<a href>` or `Link` that calls `preventDefault()` and then acts in place instead of going to the address. Leave alone a modifier-key check, a handler that then goes to the same address, or a smooth scroll to the `#section` it links to.'
-  - 'A `DialogTrigger`, `AlertDialogTrigger`, `SheetTrigger`, `DropdownMenuTrigger`, `PopoverTrigger` or `CollapsibleTrigger` with `asChild` around an `<a>` or `Link`.'
+  - 'A `DialogTrigger`, `AlertDialogTrigger`, `SheetTrigger`, `DropdownMenuTrigger`, `PopoverTrigger` or `CollapsibleTrigger` with `asChild` around an `<a>` or `Link`. The reverse on Base UI: a `Button` with `render={<a href />}` or `render={<Link />}`, which gives the link `role="button"`.'
 changelog:
+  - version: "2.1.0"
+    date: 2026-12-04
+    note: How to check now also looks for a Base UI Button that renders a link, which Base UI announces as a button.
   - version: "2.0.0"
     date: 2026-12-01
     note: Takes in ACT-009b, so the guideline now also asks that a control that acts is a button, also when it looks like a link.
@@ -63,6 +66,7 @@ Fewer than two judges have spoken about which element to build, so the verdict i
 
 - In a vet clinic's portal for pet owners, the dashboard has *View appointments* styled as a primary button: `<Button asChild><Link href="/appointments">View appointments</Link></Button>`. It renders an `<a href>` with button styling, and the adapter's `Button` leaves `type` off when `asChild` is used. It names where it goes, as TXT-003 asks for every link.
 - *Open pharmacy site* goes to another site: `<Button variant="outline" asChild><a href="https://pharmacy.example.com">`. Whether it opens a new tab is outside this guideline.
+- On Base UI, where `Button` has no `asChild`, the link takes the button look straight from the classes: `<Link href="/appointments" className={buttonVariants()}>View appointments</Link>`. It stays a link.
 - The menu *My pets* lists each pet as `DropdownMenuItem asChild` with a `Link` inside. It is announced as a menu item, which is right, and the `<a href>` keeps the address. Sidebar items are `SidebarMenuButton asChild` with a `Link`; NAV-002a says how to mark the current one. Pagination with an address per page, breadcrumbs and tabs that are routes are links too.
 - In a podcast app, each episode row has *Mark as played* styled as a text link: `<Button variant="link" onClick={markPlayed}>`. It renders a `<button>`, and the adapter sets `type="button"` so it never submits a form around it.
 - *Share episode* opens a dialog: `<DialogTrigger asChild><Button variant="link">Share episode</Button></DialogTrigger>`. *Show episode notes* is a `CollapsibleTrigger`, which sets `aria-expanded`. *Load more episodes*, *Copy feed address* and *Remove from queue* are buttons.
@@ -78,6 +82,7 @@ Fewer than two judges have spoken about which element to build, so the verdict i
 - Fill *My pets* with `DropdownMenuItem onSelect={() => router.push("/pets/bella")}`, or build the page numbers under *Past visits* as buttons that call `router.push("?page=3")`.
 - Write `<a href="#" onClick={(e) => { e.preventDefault(); setShareOpen(true) }}>Share episode</a>`, or give *Remove from queue* `href="javascript:void(0)"`.
 - Put `<a href="#">` inside `DropdownMenuTrigger asChild` for the menu *Episode options*.
+- On Base UI, write `<Button render={<Link href="/appointments" />} nativeButton={false}>`. Base UI's `Button` gives the link `role="button"`, so it is announced as a button while it goes somewhere.
 - Keep the anchor and add `role="button"` and a Space handler. That can meet 4.1.2, but it is the hand-built way ACT-009 calls worse; use a `<button>`.
 
 ## Exceptions

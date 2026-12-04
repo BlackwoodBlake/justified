@@ -8,6 +8,7 @@ app/(app)/(create)/components/picker.tsx:299 colour-tokens-by-role/rawPalette
 app/(app)/(create)/components/project-form.tsx:316 colour-tokens-by-role/rawPalette
 app/(app)/(create)/components/project-form.tsx:625 colour-tokens-by-role/rawPalette
 app/(app)/(create)/components/project-form.tsx:705 colour-tokens-by-role/rawPalette
+app/(app)/(create)/components/v0-button.tsx:46 navigate-with-link/renderLink
 app/(app)/(create)/hooks/use-open-preset.tsx:39 character-key-shortcuts/plain
 app/(app)/(create)/hooks/use-random.tsx:227 character-key-shortcuts/plain
 app/(app)/(create)/hooks/use-reset.tsx:69 character-key-shortcuts/shift
@@ -17,6 +18,7 @@ app/(app)/(styles)/sera/audience-analytics/components/top-editorial.tsx:186 tabl
 app/(app)/(styles)/sera/components/theme-switcher.tsx:49 colour-tokens-by-role/rawPalette
 app/(app)/(styles)/sera/components/theme-switcher.tsx:49 focus-stays-visible/outlineRemoved
 app/(app)/(styles)/sera/media-library-table/components/asset-table.tsx:99 table-has-title/noTitle
+app/(app)/(typeset)/components/docs-panel.tsx:46 navigate-with-link/renderLink
 app/(app)/(typeset)/components/docs-panel.tsx:215 control-has-name/noName
 app/(app)/(typeset)/components/main-menu.tsx:53 character-key-shortcuts/plain
 app/(app)/(typeset)/components/picker.tsx:52 colour-tokens-by-role/rawPalette
@@ -143,6 +145,10 @@ examples/base/chart-tooltip.tsx:96 svg-hidden-or-named/unnamed
 examples/base/checkbox-table.tsx:68 table-has-title/noTitle
 examples/base/data-table-demo.tsx:262 table-has-title/noTitle
 examples/base/data-table-rtl.tsx:374 table-has-title/noTitle
+examples/base/empty-card.tsx:28 navigate-with-link/renderLink
+examples/base/empty-card.tsx:35 navigate-with-link/renderLink
+examples/base/empty-demo.tsx:33 navigate-with-link/renderLink
+examples/base/empty-rtl.tsx:74 navigate-with-link/renderLink
 examples/base/field-demo.tsx:165 no-generic-button-label/generic
 examples/base/field-responsive.tsx:31 no-generic-button-label/generic
 examples/base/input-fieldgroup.tsx:32 no-generic-button-label/generic
@@ -351,6 +357,11 @@ registry/bases/base/examples/drawer-example.tsx:89 no-generic-button-label/gener
 registry/bases/base/examples/drawer-example.tsx:112 no-generic-button-label/generic
 registry/bases/base/examples/drawer-example.tsx:302 no-generic-button-label/generic
 registry/bases/base/examples/drawer-example.tsx:344 no-generic-button-label/generic
+registry/bases/base/examples/empty-example.tsx:48 navigate-with-link/renderLink
+registry/bases/base/examples/empty-example.tsx:55 navigate-with-link/renderLink
+registry/bases/base/examples/empty-example.tsx:88 navigate-with-link/renderLink
+registry/bases/base/examples/empty-example.tsx:239 navigate-with-link/renderLink
+registry/bases/base/examples/empty-example.tsx:246 navigate-with-link/renderLink
 registry/bases/base/examples/input-example.tsx:167 control-has-name/noName
 registry/bases/base/examples/input-example.tsx:199 control-has-name/noName
 registry/bases/base/examples/input-example.tsx:262 no-generic-button-label/generic
@@ -382,6 +393,8 @@ registry/bases/base/examples/select-example.tsx:568 control-has-name/noName
 registry/bases/base/examples/select-example.tsx:611 control-has-name/noName
 registry/bases/base/examples/select-example.tsx:656 control-has-name/noName
 registry/bases/base/examples/select-example.tsx:706 control-has-name/noName
+registry/bases/base/examples/spinner-example.tsx:126 navigate-with-link/renderLink
+registry/bases/base/examples/spinner-example.tsx:133 navigate-with-link/renderLink
 registry/bases/base/examples/table-example.tsx:164 table-has-title/noTitle
 registry/bases/base/examples/table-example.tsx:197 table-has-title/noTitle
 registry/bases/base/examples/table-example.tsx:209 colour-tokens-by-role/rawPalette
