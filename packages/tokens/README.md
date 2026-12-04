@@ -34,6 +34,10 @@ The motion durations stay the same when someone asks their system for less motio
 
 `--elevation-xs`, `--elevation-sm`, `--elevation-md` and `--elevation-lg` are the shadows for controls, cards, popovers and dialogs. `theme.css` maps them to Tailwind's `shadow-xs` to `shadow-lg`, the sizes shadcn's components already use for those roles, so a theme's shadow style reaches them without changes. In the default theme, controls are flat and the rest have a soft shadow tinted with the primary's hue. A flat level is written `0 0 #0000`, not `none`, so that it combines with the focus ring. A shadow is decoration and is never measured: a control is still shown by its `--input` edge or its label.
 
+## Typography
+
+Body text is `--font-family-sans` at `--font-size-base`, 1rem, with a line height of 1.5. Headings have their own `--font-family-heading` and `--font-weight-heading`, which default to the text's family and 600; use them with `font-heading font-(--font-weight-heading)`. Justified's dialog titles do. All sizes are in rem, so they follow the browser's text size setting.
+
 ## Generate a theme in code
 
 ```js
@@ -44,7 +48,7 @@ console.log(contrastSummary(checkTheme(theme))); // "All 64 pairs meet WCAG cont
 console.log(themeToCss(theme, "Lagoon"));
 ```
 
-`shadow` takes `"none"`, `"soft"` (the default), `"raised"` or `"crisp"`. The generator keeps a colour that already meets its pairs and moves any other to the nearest lightness that does. `exact` keeps a colour as chosen anyway, and the check then counts the pairs below the bar.
+`shadow` takes `"none"`, `"soft"` (the default), `"raised"` or `"crisp"`. `font` takes a pair from `FONTS` (`"system"` by default; every other is free under the SIL Open Font License, and `fontSources` says where to load it), `scale` takes `"compact"`, `"standard"` or `"expressive"`, `leading` takes `"standard"` or `"relaxed"`, and `headingWeight` takes 500, 600 or 700. Every choice keeps body text at 1rem with a line height of at least 1.5. The generator keeps a colour that already meets its pairs and moves any other to the nearest lightness that does. `exact` keeps a colour as chosen anyway, and the check then counts the pairs below the bar.
 
 If you use the shadcn CLI, you can add the theme from the registry instead, which copies the values into your own CSS: [Use with shadcn](https://blackwoodblake.com/design-system/get-started/shadcn/). To use your own colours, see [Change the theme](https://blackwoodblake.com/design-system/get-started/theming/).
 

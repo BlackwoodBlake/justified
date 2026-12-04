@@ -80,6 +80,10 @@
      at once. Sizes in rem so they follow the user's browser setting. */
   --font-family-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-family-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* Headings: their own family and weight, the text's family by default.
+     Use them with the classes font-heading font-(--font-weight-heading). */
+  --font-family-heading: var(--font-family-sans);
+  --font-weight-heading: 600;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;

@@ -178,7 +178,7 @@ export function DialogTitle({ className, ...props }: Omit<DialogPrimitive.Title.
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("m-0 text-base font-semibold leading-snug", className)}
+      className={cn("m-0 font-heading text-base font-(--font-weight-heading) leading-snug", className)}
       {...props}
     />
   );

@@ -16,9 +16,18 @@ import {
   generateTheme,
   HARMONIES,
   ELEVATIONS,
+  FONT_FAMILIES,
+  FONTS,
+  fontSources,
+  HEADING_WEIGHTS,
+  largeTextFrom,
+  LEADINGS,
   NEUTRALS,
   palette,
+  SCALES,
   SHADOWS,
+  TEXT_SIZES,
+  typeSizes,
   STATUS,
   type ThemeInput,
   themeToCss,
@@ -102,13 +111,15 @@ test("gradient tokens are written and read in oklab with opaque hex stops", () =
 });
 
 test("the link holds the whole theme", () => {
-  const input: ThemeInput = { base: "#e11d48", harmony: "triad", radius: 0.75, tint: true, gradients: ALL, shadow: "crisp", exact: ["chart-2:dark"] };
+  const input: ThemeInput = { base: "#e11d48", harmony: "triad", radius: 0.75, tint: true, gradients: ALL, shadow: "crisp", font: "fraunces", scale: "expressive", leading: "relaxed", headingWeight: 700, exact: ["chart-2:dark"] };
   const back = decodeTheme(encodeTheme(input, "Rose"));
   assert.deepEqual(back, { input, name: "Rose" });
   // Soft is the default, so a link without a shadow, made before shadows, opens as soft.
   assert.ok(!encodeTheme(DEFAULT_INPUT).includes("shadow"));
   assert.equal(decodeTheme("base=2346b0&harmony=triad&radius=0.5")?.input.shadow, "soft");
   assert.equal(decodeTheme("base=2346b0&shadow=huge"), null);
+  assert.equal(decodeTheme("base=2346b0&font=comic"), null);
+  assert.equal(decodeTheme("base=2346b0&weight=300"), null);
   assert.equal(decodeTheme("base=zzzzzz"), null);
   assert.equal(decodeTheme("base=2346b0&radius=9"), null);
 });
@@ -173,4 +184,67 @@ test("the exports carry the shadows and map them to Tailwind's shadow sizes", ()
   const css = themeToCss(t, "Raised");
   assert.match(css, /--elevation-lg: 0 16px/);
   assert.match(css, /@theme inline \{\n {2}--shadow-xs: var\(--elevation-xs\);/);
+});
+
+test("the default input gives tokens.css's typography", () => {
+  const t = generateTheme(DEFAULT_INPUT);
+  const keys = ["font-family-sans", "font-family-heading", "font-weight-heading", ...TEXT_SIZES.flatMap((s) => [`font-size-${s}`, `line-height-${s}`])];
+  for (const k of keys) assert.equal(t.light[k], tokens.light[k], `--${k}`);
+});
+
+test("every type choice keeps body text at 16 px with a line height of at least 1.5", () => {
+  for (const scale of SCALES) {
+    for (const leading of LEADINGS) {
+      const sizes = typeSizes(scale.id, leading.id);
+      assert.equal(sizes.base[0], 1, `${scale.id} ${leading.id}: body size`);
+      assert.ok(sizes.base[1] / sizes.base[0] >= 1.5, `${scale.id} ${leading.id}: body line height`);
+      // Each step is larger than the one before, and no line is shorter than its text.
+      TEXT_SIZES.forEach((t, i) => {
+        assert.ok(sizes[t][1] >= sizes[t][0] * 1.1, `${scale.id} ${t}: line height`);
+        if (i) assert.ok(sizes[t][0] > sizes[TEXT_SIZES[i - 1]][0], `${scale.id} ${t}: grows`);
+      });
+    }
+  }
+  for (const w of HEADING_WEIGHTS) assert.ok(w.value >= 500);
+});
+
+test("the fonts are free, in two places, and loaded only when chosen", () => {
+  for (const [name, f] of Object.entries(FONT_FAMILIES)) assert.match(f.npm, /^@fontsource-variable\/[a-z0-9-]+$/, name);
+  for (const pair of FONTS) {
+    if (pair.id === "system") continue;
+    const src = fontSources({ ...DEFAULT_INPUT, font: pair.id });
+    assert.ok(src && src.google.startsWith("https://fonts.googleapis.com/css2?family="), pair.id);
+  }
+  assert.equal(fontSources(DEFAULT_INPUT), null);
+  const t = generateTheme({ ...DEFAULT_INPUT, font: "fraunces" });
+  assert.match(t.light["font-family-heading"], /^"Fraunces", "Fraunces Variable", ui-serif/);
+  assert.match(t.light["font-family-sans"], /^"Inter", "Inter Variable", ui-sans-serif/);
+  // One family for both is written as a reference, as in tokens.css.
+  assert.equal(generateTheme({ ...DEFAULT_INPUT, font: "inter" }).light["font-family-heading"], "var(--font-family-sans)");
+});
+
+test("large text starts at 24 px, or 18.66 px in bold headings", () => {
+  assert.deepEqual(largeTextFrom(DEFAULT_INPUT), { size: "2xl", px: 24 });
+  assert.deepEqual(largeTextFrom({ ...DEFAULT_INPUT, headingWeight: 700 }), { size: "xl", px: 20 });
+  assert.equal(largeTextFrom({ ...DEFAULT_INPUT, scale: "compact" })?.size, "3xl");
+});
+
+test("exports leave out the typography a theme does not change", () => {
+  const plain = generateTheme(DEFAULT_INPUT);
+  const css = themeToCss(plain, "Plain");
+  assert.ok(!css.includes("--font-family-sans") && !css.includes("--font-size-base") && !css.includes("--font-heading"));
+  const item = themeToRegistryItem(plain, { name: "x", title: "X", description: "A test." });
+  assert.ok(!("font-family-sans" in item.cssVars.light) && !("font-sans" in item.cssVars.theme));
+
+  const styled = generateTheme({ ...DEFAULT_INPUT, font: "source", scale: "expressive" });
+  const css2 = themeToCss(styled, "Styled");
+  assert.match(css2, /Fonts: Source Serif 4 and Source Sans 3/);
+  assert.match(css2, /--font-heading: var\(--font-family-heading\);/);
+  assert.match(css2, /--text-4xl--line-height: var\(--line-height-4xl\);/);
+  // Written once, in :root.
+  assert.equal(css2.match(/--font-size-4xl:/g)?.length, 1);
+  const item2 = themeToRegistryItem(styled, { name: "x", title: "X", description: "A test." });
+  assert.equal(item2.cssVars.theme["font-heading"], "var(--font-family-heading)");
+  assert.ok("font-size-4xl" in item2.cssVars.light && !("font-size-4xl" in item2.cssVars.dark));
+  assert.match(item2.description, /load them yourself/);
 });

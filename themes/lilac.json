@@ -1,6 +1,6 @@
 {
   "name": "Lilac",
-  "description": "Soft lilac into warm orange on the button, a gentle glow in the hero and round corners.",
+  "description": "Soft lilac into warm orange on the button, a gentle glow in the hero, round corners and Fraunces serif headings.",
   "input": {
     "base": "#9a7fd6",
     "harmony": "triad",
@@ -24,6 +24,7 @@
         ]
       }
     },
+    "font": "fraunces",
     "exact": []
   }
 }

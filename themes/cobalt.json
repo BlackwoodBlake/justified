@@ -1,6 +1,6 @@
 {
   "name": "Cobalt",
-  "description": "Strong cobalt blue with red and green partners a third of the wheel away, and hard offset shadows.",
+  "description": "Strong cobalt blue with red and green partners, hard offset shadows and bold Space Grotesk headings.",
   "input": {
     "base": "#0047ab",
     "harmony": "triad",
@@ -8,6 +8,8 @@
     "tint": false,
     "gradients": {},
     "shadow": "crisp",
+    "font": "space-grotesk",
+    "headingWeight": 700,
     "exact": []
   }
 }
