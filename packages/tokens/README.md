@@ -1,6 +1,6 @@
 # @blackwoodblake/justified-tokens
 
-The design tokens of Justified by Blackwood & Blake as CSS custom properties: colour, chart colours, gradients, typography, space, shape, elevation, focus, target size and motion, in a light and a dark theme. Since 0.3.0 the package also holds the theme generator and contrast check behind the [theme builder](https://blackwoodblake.com/design-system/theme-builder/).
+The design tokens of Justified by Blackwood & Blake as CSS custom properties: colour, chart colours, gradients, typography, space, shape, elevation, focus, target size and motion, in a light and a dark theme. Since 0.3.0 the package also holds the theme generator and contrast check behind the [theme builder](https://blackwoodblake.com/design-system/theme-builder/), and since 0.4.0 the generator also sets shadows, typography, density and motion.
 
 The colour names follow shadcn's theme variables, so shadcn components pick them up without changes. A fixed list of colour pairs, for text, input borders and the focus ring, is measured against WCAG 2.2 in both themes before a release ([1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum) and [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast)). Chart colours need 3:1 against the page and a card. Text and focus rings on a gradient are measured against the gradient's worst point, which can lie between two stops; that is exact because every gradient token has opaque hex stops and is written `in oklab`, the space the check computes in. Every colour and gradient token is in at least one of those pairs, except `--border` for dividers and card edges and `--overlay` for the scrim behind a dialog, which carry no text or control of their own. The test fails if a colour token is added without a pair or a reason.
 
@@ -24,8 +24,6 @@ With Tailwind CSS v4, import both files in your main CSS file, tokens first:
 
 Dark mode applies with a `.dark` class or `data-theme="dark"` on an ancestor.
 
-The motion durations stay the same when someone asks their system for less motion. Since 0.2.0 the tokens no longer shorten them, because that also removed the short fades people can still use. Turn off movement in each component with Tailwind's `motion-reduce:` variant and keep its fades, as [VIS-006](https://blackwoodblake.com/design-system/patterns/vis-006/) describes.
-
 ## Gradients
 
 `--background-gradient`, `--hero-gradient`, `--card-gradient` and `--primary-gradient` with its `-hover` and `-active` states sit over the solid colours, which stay as the fallback. They are `none` in the default theme. Justified's Button reads the three primary ones; for the others, add the gradient where the surface is, for example `class="bg-card bg-(image:--card-gradient)"`.
@@ -42,6 +40,12 @@ Body text is `--font-family-sans` at `--font-size-base`, 1rem, with a line heigh
 
 `--space-unit` is the step that every padding, gap, height and width is a multiple of. `theme.css` maps it to Tailwind's `--spacing`, so `p-4` is four units. It is 0.25rem (4 px) by default; a compact theme makes it 0.21875rem and a spacious one 0.28125rem. Text sizes have their own tokens and do not change with it. `--target-min` is 24 px in rem and is not a multiple of the unit, so Justified's components keep every target at 24 by 24 px or more at any density ([2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum)).
 
+## Motion
+
+`--motion-duration-fast`, `-normal` and `-slow` (120, 200 and 320 ms) and `--motion-ease-standard`, `-enter` and `-exit` set how long things take and how they move. `theme.css` maps the curves to `ease-standard`, `ease-enter` and `ease-exit`, and makes Tailwind's default transition the fast duration with the standard curve, so plain `transition-colors` in shadcn's components follows the theme. Justified's dialogs and popovers fade in and grow slightly with `--motion-duration-normal`.
+
+When someone asks their system for reduced motion, the durations stay the same: shortening them would also remove the short fades people can still use. Movement stops instead. Justified's components move only under Tailwind's `motion-safe:` variant and keep their fades, and `tokens.css` resets the movement of `tw-animate-css`, which shadcn's own components animate with, so a dialog fades in place and a sheet fades in instead of sliding. Scrolling is instant. Do the same in your own components, as [VIS-006](https://blackwoodblake.com/design-system/patterns/vis-006/) describes.
+
 ## Generate a theme in code
 
 ```js
@@ -52,7 +56,7 @@ console.log(contrastSummary(checkTheme(theme))); // "All 64 pairs meet WCAG cont
 console.log(themeToCss(theme, "Lagoon"));
 ```
 
-`shadow` takes `"none"`, `"soft"` (the default), `"raised"` or `"crisp"`. `font` takes a pair from `FONTS` (`"system"` by default; every other is free under the SIL Open Font License, and `fontSources` says where to load it), `scale` takes `"compact"`, `"standard"` or `"expressive"`, `leading` takes `"standard"` or `"relaxed"`, `headingWeight` takes 500, 600 or 700, and `density` takes `"compact"`, `"normal"` (the default) or `"spacious"`. Every choice keeps body text at 1rem with a line height of at least 1.5. The generator keeps a colour that already meets its pairs and moves any other to the nearest lightness that does. `exact` keeps a colour as chosen anyway, and the check then counts the pairs below the bar.
+`shadow` takes `"none"`, `"soft"` (the default), `"raised"` or `"crisp"`. `font` takes a pair from `FONTS` (`"system"` by default; every other is free under the SIL Open Font License, and `fontSources` says where to load it), `scale` takes `"compact"`, `"standard"` or `"expressive"`, `leading` takes `"standard"` or `"relaxed"`, `headingWeight` takes 500, 600 or 700, `density` takes `"compact"`, `"normal"` (the default) or `"spacious"`, `speed` takes `"brisk"`, `"standard"` (the default) or `"calm"`, and `curve` takes `"standard"` (the default), `"gentle"` or `"lively"`, whose entrances overshoot a little. Every export carries the reduced-motion block, whatever the motion. Every choice keeps body text at 1rem with a line height of at least 1.5. The generator keeps a colour that already meets its pairs and moves any other to the nearest lightness that does. `exact` keeps a colour as chosen anyway, and the check then counts the pairs below the bar.
 
 If you use the shadcn CLI, you can add the theme from the registry instead, which copies the values into your own CSS: [Use with shadcn](https://blackwoodblake.com/design-system/get-started/shadcn/). To use your own colours, see [Change the theme](https://blackwoodblake.com/design-system/get-started/theming/).
 

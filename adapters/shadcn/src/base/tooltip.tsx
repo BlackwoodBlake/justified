@@ -1,6 +1,7 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 
 import { cn } from "../lib/utils";
+import { enterFadeFast } from "../lib/styles";
 
 /*
  * A tooltip built on Base UI, with shadcn's API for Base UI. Base UI opens it
@@ -57,6 +58,7 @@ export function TooltipContent({
           data-slot="tooltip-content"
           className={cn(
             "w-fit max-w-xs rounded-md bg-foreground px-3 py-1.5 text-sm text-balance text-background",
+            enterFadeFast,
             className,
           )}
           {...props}

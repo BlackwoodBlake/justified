@@ -43,8 +43,24 @@ export const targetArea = "relative after:absolute after:inset-[min(0px,calc((10
 export const targetMin = "min-h-[max(24px,var(--target-min))] min-w-[max(24px,var(--target-min))]";
 
 /**
+ * How dialogs and popovers appear: a fade, and a small scale-up only when the
+ * person has not asked for reduced motion (VIS-006). Written with @starting-style
+ * (Tailwind's starting:), so it needs no keyframes or animation library, always
+ * ends on the final, visible state, and a browser without it shows the box at
+ * once. Durations and curves are the theme's motion tokens. Closing is instant,
+ * so focus returns at once (DLG-006).
+ */
+export const enterFade = "transition-opacity duration-(--motion-duration-normal) ease-enter starting:opacity-0";
+export const enterGrow =
+  "transition-[opacity,scale] duration-(--motion-duration-normal) ease-enter starting:opacity-0 motion-safe:starting:scale-96";
+/** For tooltips: a quicker fade, no movement. */
+export const enterFadeFast = "transition-opacity duration-(--motion-duration-fast) ease-enter starting:opacity-0";
+
+/**
  * Dialogs (dialog.tsx, alert-dialog.tsx). The backdrop dims the page in both
- * themes and scrolls a dialog that is taller than the window. There is no animation.
+ * themes and scrolls a dialog that is taller than the window. Both classes are
+ * still, so a dialog drawn in place does not move on load; the components add
+ * enterFade and enterGrow.
  */
 export const dialogOverlay = "fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-overlay p-4";
 

@@ -3,7 +3,7 @@ import { createContext, useContext, type ComponentProps } from "react";
 
 import { ignoreScrollbarPress, keepFocusOnBackdrop, useDialogFocus } from "../lib/dialog-focus";
 import { CloseIcon } from "../lib/icons";
-import { dialogFooter, dialogOverlay, dialogSurface } from "../lib/styles";
+import { dialogFooter, dialogOverlay, dialogSurface, enterFade, enterGrow } from "../lib/styles";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 
@@ -83,8 +83,8 @@ export function DialogContent({
       data-slot="dialog-content"
       className={
         fullScreen
-          ? cn("fixed inset-0 z-50 flex flex-col bg-background text-foreground outline-none", className)
-          : cn(dialogSurface, className)
+          ? cn("fixed inset-0 z-50 flex flex-col bg-background text-foreground outline-none", enterFade, className)
+          : cn(dialogSurface, enterGrow, className)
       }
       aria-modal="true"
       onPointerDownOutside={ignoreScrollbarPress(onPointerDownOutside)}
@@ -105,7 +105,7 @@ export function DialogContent({
         </>
       ) : (
         // The content sits inside the backdrop, so a tall dialog scrolls with it.
-        <DialogPrimitive.Overlay data-slot="dialog-overlay" className={dialogOverlay} onMouseDown={keepFocusOnBackdrop}>
+        <DialogPrimitive.Overlay data-slot="dialog-overlay" className={cn(dialogOverlay, enterFade)} onMouseDown={keepFocusOnBackdrop}>
           {content}
         </DialogPrimitive.Overlay>
       )}

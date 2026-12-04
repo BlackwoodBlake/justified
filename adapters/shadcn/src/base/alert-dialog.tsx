@@ -1,7 +1,7 @@
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import type { ComponentProps } from "react";
 
-import { dialogFooter, dialogOverlay, dialogSurface } from "../lib/styles";
+import { dialogFooter, dialogOverlay, dialogSurface, enterFade, enterGrow } from "../lib/styles";
 import { cn } from "../lib/utils";
 import { Button, type ButtonProps } from "./button";
 import { keepFocusOnBackdrop, useDialogFocus } from "./dialog-focus";
@@ -54,12 +54,12 @@ export function AlertDialogContent({
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Viewport
         data-slot="alert-dialog-overlay"
-        className={dialogOverlay}
+        className={cn(dialogOverlay, enterFade)}
         onMouseDown={keepFocusOnBackdrop}
       >
         <AlertDialogPrimitive.Popup
           data-slot="alert-dialog-content"
-          className={cn(dialogSurface, className)}
+          className={cn(dialogSurface, enterGrow, className)}
           aria-modal="true"
           {...focus}
           {...props}

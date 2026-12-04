@@ -22,7 +22,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { checkTheme, failures, generateTheme, type ThemeInput, themeToRegistryItem } from "../../../packages/tokens/src/theme.ts";
+import { checkTheme, failures, generateTheme, REDUCED_MOTION, REDUCED_MOTION_SELECTOR, type ThemeInput, themeToRegistryItem } from "../../../packages/tokens/src/theme.ts";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const adapter = here("../");
@@ -69,6 +69,8 @@ const themeItem = {
   css: {
     ":root": { "color-scheme": "light" },
     ".dark": { "color-scheme": "dark" },
+    // As in tokens.css: shadcn's tw-animate-css movement stops under reduced motion, and the fades stay (VIS-006).
+    "@media (prefers-reduced-motion: reduce)": { [REDUCED_MOTION_SELECTOR]: REDUCED_MOTION },
   },
 };
 
@@ -217,7 +219,7 @@ const ITEMS: Item[] = [
     title: "Tooltip",
     description: "Extra help that opens on hover and on keyboard focus and closes with Escape (TXT-002a, TXT-002b).",
     deps: ["@radix-ui/react-tooltip"],
-    internal: [],
+    internal: ["justified-styles"],
     file: "src/components/tooltip.tsx",
     type: "registry:ui",
     base: { file: "src/base/tooltip.tsx", deps: ["@base-ui/react"] },
@@ -227,7 +229,7 @@ const ITEMS: Item[] = [
     title: "Hover card",
     description: "A card that opens on hover or focus, can be hovered and closes with Escape (TXT-002a).",
     deps: ["@radix-ui/react-hover-card"],
-    internal: [],
+    internal: ["justified-styles"],
     file: "src/components/hover-card.tsx",
     type: "registry:ui",
     base: { file: "src/base/hover-card.tsx", deps: ["@base-ui/react"] },

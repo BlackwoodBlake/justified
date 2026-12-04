@@ -81,4 +81,8 @@
   --ease-standard: var(--motion-ease-standard);
   --ease-enter: var(--motion-ease-enter);
   --ease-exit: var(--motion-ease-exit);
+
+  /* Plain transition classes, such as transition-colors in shadcn's components, follow the theme's motion. */
+  --default-transition-duration: var(--motion-duration-fast);
+  --default-transition-timing-function: var(--motion-ease-standard);
 }

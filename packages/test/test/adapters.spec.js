@@ -140,6 +140,40 @@ for (const [library, id] of Object.entries(LIBRARIES)) {
       await expect(card).toBeHidden();
     });
 
+    for (const reducedMotion of /** @type {const} */ (["no-preference", "reduce"])) {
+      test(`dialog: appears with the theme's motion and ends visible (${reducedMotion} motion)`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion });
+        await open(page, id);
+        // Samples the dialog's scale and opacity on every frame from the moment it exists.
+        await page.evaluate(() => {
+          const w = /** @type {any} */ (window);
+          w.samples = [];
+          const tick = () => {
+            const d = document.querySelector("[role=dialog]");
+            if (d) {
+              const cs = getComputedStyle(d);
+              w.samples.push([cs.scale === "none" ? 1 : parseFloat(cs.scale), Number(cs.opacity)]);
+            }
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+        await button(page, "Rename project").click();
+        await expect(page.getByRole("dialog", { name: "Rename project" })).toBeVisible();
+        await page.waitForTimeout(600);
+        /** @type {[number, number][]} */
+        const samples = await page.evaluate(() => /** @type {any} */ (window).samples);
+        expect(samples.length).toBeGreaterThan(3);
+        // VIS-006: it always ends on its final, visible state.
+        expect(samples.at(-1)).toEqual([1, 1]);
+        // The fade stays in both cases; the growth only when the person has not asked for less motion.
+        expect(Math.min(...samples.map(([, o]) => o))).toBeLessThan(1);
+        const smallest = Math.min(...samples.map(([s]) => s));
+        if (reducedMotion === "reduce") expect(smallest).toBe(1);
+        else expect(smallest).toBeLessThan(0.99);
+      });
+    }
+
     test("checkbox and switch: named by their label, which toggles them, with hint and error wired", async ({ page }) => {
       await open(page, id);
       const weekly = page.getByRole("checkbox", { name: "Email me a weekly summary" });
