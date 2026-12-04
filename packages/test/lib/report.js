@@ -20,11 +20,12 @@ export const RULES = {
   "DLG-007": { level: "rule", verdict: "Unanimous (2 of 2)" },
   "FBK-004": { level: "rule", verdict: "Requirement" },
   "FRM-012a": { level: "rule", verdict: "Requirement" },
+  "KBD-004": { level: "guideline", verdict: "Insufficient evidence (1 of 3 judges spoke)" },
   "STR-001": { level: "rule", verdict: "Requirement" },
   "VIS-006": { level: "rule", verdict: "Unanimous (3 of 3)" },
 };
 
-/** What a guideline's finding ends with. No helper checks a guideline yet. */
+/** What a guideline's finding ends with, such as KBD-004's. */
 export const GUIDELINE_NOTE = "This is a guideline, our choice: if the project already does this another way, keep that.";
 
 /** The rule's page on the website. @param {string} id */

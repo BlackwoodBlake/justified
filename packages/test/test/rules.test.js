@@ -22,7 +22,7 @@ import { JustifiedFinding, RULES, ruleUrl } from "../lib/report.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-const sources = ["dialogs.js", "title.js", "announce.js", "input.js", "motion.js"].map((f) =>
+const sources = ["dialogs.js", "title.js", "announce.js", "input.js", "motion.js", "removal.js"].map((f) =>
   readFileSync(new URL(`../lib/${f}`, import.meta.url), "utf8"),
 );
 
@@ -64,7 +64,7 @@ function readRule(id) {
 }
 
 describe("package", () => {
-  it("exports the seven helpers", () => {
+  it("exports the eight helpers", () => {
     for (const name of [
       "expectFocusReturns",
       "expectFocusInside",
@@ -73,6 +73,7 @@ describe("package", () => {
       "expectAnnounced",
       "expectNoContextChangeOnInput",
       "expectReducedMotion",
+      "expectFocusAfterRemoval",
     ]) {
       assert.equal(typeof api[name], "function", name);
     }
