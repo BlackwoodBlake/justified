@@ -283,13 +283,13 @@ export const CURVES = [
     id: "standard",
     label: "Standard",
     ease: { standard: "cubic-bezier(0.2, 0, 0, 1)", enter: "cubic-bezier(0, 0, 0, 1)", exit: "cubic-bezier(0.3, 0, 1, 1)" },
-    hint: "Starts at once and settles softly: decisive.",
+    hint: "Starts at once and settles softly, which feels decisive.",
   },
   {
     id: "gentle",
     label: "Gentle",
     ease: { standard: "cubic-bezier(0.4, 0, 0.2, 1)", enter: "cubic-bezier(0, 0, 0.2, 1)", exit: "cubic-bezier(0.4, 0, 1, 1)" },
-    hint: "Eases in and out evenly: smooth and quiet.",
+    hint: "Eases in and out evenly, which feels smooth and quiet.",
   },
   {
     id: "lively",
