@@ -722,10 +722,37 @@ export function fontDependencies(input: ThemeInput, registry: string): string[] 
   return pair.heading === pair.body ? [item(pair.body, "body")] : [item(pair.body, "body"), item(pair.heading, "heading")];
 }
 
+/** The longest theme name the builder takes. */
+export const THEME_NAME_MAX = 40;
+
+/**
+ * A theme name from outside (a link, a pasted file) as plain text on one line: no control
+ * characters, single spaces, at most THEME_NAME_MAX characters. Undefined when nothing is left.
+ */
+export function cleanThemeName(name: unknown): string | undefined {
+  if (typeof name !== "string") return undefined;
+  const clean = name
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, THEME_NAME_MAX)
+    .trim();
+  return clean || undefined;
+}
+
+/** Text that is safe inside a CSS comment: it cannot end the comment or break the line. */
+function inComment(text: string): string {
+  return text.replace(/[\r\n\u2028\u2029]+/g, " ").replace(/\*\//g, "* /");
+}
+
+const EXACT_KEY = /^[a-z0-9-]+:(light|dark)$/;
+
 function validate(input: ThemeInput): void {
-  if (!isHex(input.base)) throw new Error(`base must be a hex colour: ${input.base}`);
+  if (typeof input.base !== "string" || !isHex(input.base)) throw new Error(`base must be a hex colour: ${input.base}`);
   if (!HARMONIES.some((h) => h.id === input.harmony)) throw new Error(`unknown harmony: ${input.harmony}`);
-  if (input.colors && (input.colors.length > 4 || !input.colors.every((c) => isHex(c) && c.length === 7))) throw new Error("colors takes up to four hex colours");
+  if (input.colors && (!Array.isArray(input.colors) || input.colors.length > 4 || !input.colors.every((c) => typeof c === "string" && isHex(c) && c.length === 7))) {
+    throw new Error("colors takes up to four hex colours");
+  }
   if (input.shadow !== undefined && !SHADOWS.some((s) => s.id === input.shadow)) throw new Error(`unknown shadow style: ${input.shadow}`);
   if (input.font !== undefined && !FONTS.some((f) => f.id === input.font)) throw new Error(`unknown font pair: ${input.font}`);
   if (input.scale !== undefined && !SCALES.some((s) => s.id === input.scale)) throw new Error(`unknown type scale: ${input.scale}`);
@@ -734,10 +761,17 @@ function validate(input: ThemeInput): void {
   if (input.speed !== undefined && !SPEEDS.some((s) => s.id === input.speed)) throw new Error(`unknown motion speed: ${input.speed}`);
   if (input.curve !== undefined && !CURVES.some((c) => c.id === input.curve)) throw new Error(`unknown motion curve: ${input.curve}`);
   if (input.headingWeight !== undefined && !HEADING_WEIGHTS.some((w) => w.value === input.headingWeight)) throw new Error(`heading weight must be 500, 600 or 700`);
-  if (!(input.radius >= RADIUS.min && input.radius <= RADIUS.max)) throw new Error(`radius must be ${RADIUS.min} to ${RADIUS.max} rem`);
+  if (typeof input.radius !== "number" || !(input.radius >= RADIUS.min && input.radius <= RADIUS.max)) throw new Error(`radius must be ${RADIUS.min} to ${RADIUS.max} rem`);
+  if (!Array.isArray(input.exact) || !input.exact.every((k) => typeof k === "string" && EXACT_KEY.test(k))) {
+    throw new Error("exact takes a list of token and theme pairs, such as primary:light");
+  }
+  if (typeof input.gradients !== "object" || input.gradients === null || Array.isArray(input.gradients)) throw new Error("gradients must be an object");
   for (const [surface, g] of Object.entries(input.gradients)) {
     if (!g) continue;
-    if (g.stops.length < 2 || g.stops.length > 3 || g.stops.some((i) => !Number.isInteger(i) || i < 0 || i > 4)) {
+    if (typeof g !== "object") throw new Error(`${surface}: a gradient must be an object`);
+    if (g.kind !== "linear" && g.kind !== "radial") throw new Error(`${surface}: a gradient is linear or radial`);
+    if (typeof g.angle !== "number" || !Number.isFinite(g.angle)) throw new Error(`${surface}: a gradient's angle must be a number`);
+    if (!Array.isArray(g.stops) || g.stops.length < 2 || g.stops.length > 3 || g.stops.some((i) => !Number.isInteger(i) || i < 0 || i > 4)) {
       throw new Error(`${surface}: a gradient takes two or three palette colours (0 to 4)`);
     }
   }
@@ -1024,7 +1058,7 @@ export function themeToCss(theme: GeneratedTheme, name: string): string {
   const results = checkTheme(theme);
   const failed = failures(results);
   const head = [
-    `/* ${name}: a Justified theme. ${contrastSummary(results)} (WCAG 2.2, light and dark).`,
+    `/* ${inComment(name)}: a Justified theme. ${contrastSummary(results)} (WCAG 2.2, light and dark).`,
     ...failed.map((r) => ` *   ${r.theme}: --${r.fg} on --${r.bg} (${r.use}) is ${r.ratio.toFixed(2)}:1, needs ${r.min}:1`),
     ` * Made with https://blackwoodblake.com/design-system/theme-builder/ */`,
   ].join("\n");
@@ -1155,10 +1189,10 @@ export function decodeTheme(query: string): { input: ThemeInput; name?: string }
       density: (p.get("density") ?? "normal") as Density,
       speed: (p.get("speed") ?? "standard") as Speed,
       curve: (p.get("curve") ?? "standard") as Curve,
-      exact: (p.get("exact") ?? "").split(",").filter((k) => /^[a-z0-9-]+:(light|dark)$/.test(k)),
+      exact: (p.get("exact") ?? "").split(",").filter((k) => EXACT_KEY.test(k)),
     };
     validate(input);
-    return { input, name: p.get("name") ?? undefined };
+    return { input, name: cleanThemeName(p.get("name")) };
   } catch {
     return null;
   }
@@ -1277,11 +1311,11 @@ export function importTheme(text: string, start: ThemeInput = DEFAULT_INPUT): Im
       } catch (e) {
         return { ok: false, error: `The theme's input is not one the builder knows: ${(e as Error).message}.` };
       }
-      return { ok: true, kind: "justified", input, name: typeof data.name === "string" ? data.name : undefined, notes: [] };
+      return { ok: true, kind: "justified", input, name: cleanThemeName(data.name), notes: [] };
     }
     if (data.cssVars?.light) {
       const r = fromShadcn(data.cssVars.light, data.cssVars.dark, start);
-      if (r.ok && typeof data.title === "string") r.name = data.title.replace(/ theme$/, "");
+      if (r.ok && typeof data.title === "string") r.name = cleanThemeName(data.title.replace(/ theme$/, ""));
       return r;
     }
     return { ok: false, error: "The JSON holds no theme. The builder reads a shadcn registry item with cssVars, or a Justified theme with input." };

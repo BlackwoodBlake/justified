@@ -22,6 +22,7 @@ import {
   fontSources,
   HEADING_WEIGHTS,
   importTheme,
+  THEME_NAME_MAX,
   largeTextFrom,
   LEADINGS,
   NEUTRALS,
@@ -489,4 +490,43 @@ test("import reads registry JSON, a Justified theme and a builder link", () => {
     const l = importTheme(text);
     assert.ok(l.ok && l.kind === "link" && l.input.colors![0] === "#123456" && l.name === "Ember", text);
   }
+});
+
+test("a theme name from a link or a file cannot leave the CSS comment", () => {
+  const link = "name=" + encodeURIComponent("x */ @import url(//example.com/a.css); body{display:none} /*") + "&base=2346b0&harmony=triad&radius=0.5";
+  const back = decodeTheme(link)!;
+  assert.ok(back.name!.length <= THEME_NAME_MAX);
+  assert.equal(decodeTheme("name=" + encodeURIComponent("Rose\n\u0000  garden ") + "&base=2346b0")?.name, "Rose garden");
+  assert.equal(decodeTheme("name=%20&base=2346b0")?.name, undefined);
+  // Whatever name a caller passes, the comment stays one comment: it ends once, where the head ends.
+  const theme = generateTheme(DEFAULT_INPUT);
+  for (const name of ["x */ body{display:none} /*", "a\n*/\nb", back.name!]) {
+    const css = themeToCss(theme, name);
+    const head = css.slice(0, css.indexOf(":root"));
+    assert.equal(head.split("*/").length - 1, 1, name);
+    assert.ok(head.trimEnd().endsWith("*/"), name);
+  }
+  const file = importTheme(JSON.stringify({ name: "y".repeat(90), input: { base: "#2346b0" } }));
+  assert.ok(file.ok && file.name!.length === THEME_NAME_MAX);
+});
+
+test("a pasted theme the generator cannot build is turned down, not accepted", () => {
+  const paste = (input: unknown) => importTheme(JSON.stringify({ input }));
+  for (const input of [
+    { base: "#2346b0", exact: 5 },
+    { base: "#2346b0", exact: ["primary"] },
+    { base: "#2346b0", radius: "0.5" },
+    { base: "#2346b0", gradients: null },
+    { base: "#2346b0", gradients: { hero: { kind: "url(https://example.com), linear", angle: 0, stops: [0, 1] } } },
+    { base: "#2346b0", gradients: { hero: { kind: "linear", angle: "45deg", stops: [0, 1] } } },
+    { base: "#2346b0", gradients: { hero: { kind: "linear", angle: 0, stops: "01" } } },
+    { base: "#2346b0", colors: "#111111" },
+  ]) {
+    const r = paste(input);
+    assert.equal(r.ok, false, JSON.stringify(input));
+  }
+  // What is accepted can always be built.
+  const fine = paste({ base: "#2346b0", exact: ["primary:light"], gradients: { hero: { kind: "radial", angle: 0, stops: [0, 2] } } });
+  assert.ok(fine.ok);
+  if (fine.ok) assert.doesNotThrow(() => generateTheme(fine.input));
 });

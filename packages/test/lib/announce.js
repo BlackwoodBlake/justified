@@ -8,7 +8,9 @@
  * A message reached by moving focus, such as one in a dialog that takes
  * focus, one that gets focus itself, or an error in the description of a
  * field that focus moves to, is not a status message, and the
- * rule does not apply; the helper then checks nothing. Whether "alert" or
+ * rule does not apply; the helper then checks nothing. Focus counts as
+ * moved when it sits somewhere else than before the action, and not on the
+ * control the action pressed or typed in. Whether "alert" or
  * "polite" fits the message is our own advice, not the rule, and is not
  * checked.
  */
@@ -43,13 +45,24 @@ export async function expectAnnounced(page, text, options = {}) {
       }
     });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-    globalThis.__justifiedTestChanged = { changed, observer, focus: null };
+    // Focus is read before the action, so a move the action's own handler makes at once is seen.
+    // The controls the action presses or types in are noted: focus landing on them is not a move
+    // to the message.
+    const acted = new Set();
+    const note = (/** @type {Event} */ event) => {
+      if (event.target instanceof Element) acted.add(event.target);
+    };
+    document.addEventListener("click", note, true);
+    document.addEventListener("keydown", note, true);
+    const stop = () => {
+      observer.disconnect();
+      document.removeEventListener("click", note, true);
+      document.removeEventListener("keydown", note, true);
+    };
+    globalThis.__justifiedTestChanged = { changed, stop, acted, focus: globalThis.__justifiedTest.active() };
   });
 
   if (options.action) await options.action();
-  await page.evaluate(() => {
-    globalThis.__justifiedTestChanged.focus = globalThis.__justifiedTest.active();
-  });
 
   const found = await page
     .waitForFunction(
@@ -65,10 +78,12 @@ export async function expectAnnounced(page, text, options = {}) {
           el = inner;
           inner = [...el.children].find((child) => test(words(child)));
         }
-        globalThis.__justifiedTestChanged.observer.disconnect();
+        const state = globalThis.__justifiedTestChanged;
+        state.stop();
         const t = globalThis.__justifiedTest;
         const now = t.active();
-        const moved = now !== globalThis.__justifiedTestChanged.focus;
+        const onActed = !!now && [...state.acted].some((target) => target === now || now.contains(target));
+        const moved = now !== state.focus && !onActed;
         const holder = now?.closest?.('[role="dialog"], [role="alertdialog"], dialog');
         // A field that focus moved to reads out what it points to, such as an error in its description.
         const pointsTo = ["aria-describedby", "aria-errormessage", "aria-labelledby"]
