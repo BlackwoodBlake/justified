@@ -9,7 +9,7 @@ import { expect, test } from "@playwright/test";
 import { expectAnnounced, expectFocusAfterRemoval, JustifiedFinding, JustifiedUsageError } from "../index.js";
 
 /** A form whose error sits in the field's description, shown after a press on Send. */
-const form = (/** @type {{ focus: boolean }} */ { focus }) => `
+const form = (/** @type {{ focus: boolean, when?: "later" | "at once" | "microtask" }} */ { focus, when = "later" }) => `
   <form id="f" novalidate>
     <label for="email">Email address</label>
     <input id="email" aria-describedby="email-error">
@@ -19,12 +19,13 @@ const form = (/** @type {{ focus: boolean }} */ { focus }) => `
   <script>
     document.getElementById("f").addEventListener("submit", (event) => {
       event.preventDefault();
-      setTimeout(() => {
+      const show = () => {
         const input = document.getElementById("email");
         document.getElementById("email-error").textContent = "Error: enter an email address, such as ana@example.com.";
         input.setAttribute("aria-invalid", "true");
         ${focus ? "input.focus();" : ""}
-      }, 50);
+      };
+      ${when === "at once" ? "show();" : when === "microtask" ? "Promise.resolve().then(show);" : "setTimeout(show, 50);"}
     });
   </script>`;
 
@@ -35,6 +36,29 @@ test.describe("FBK-004 expectAnnounced", () => {
   test("an error in the description of a field that focus moves to is left alone", async ({ page }) => {
     await page.setContent(form({ focus: true }));
     await expectAnnounced(page, "enter an email address", { action: send(page) });
+  });
+
+  for (const when of /** @type {const} */ (["at once", "microtask"])) {
+    const how = when === "at once" ? "at once" : "in a microtask";
+    test(`the same holds when the handler moves focus ${how}`, async ({ page }) => {
+      await page.setContent(form({ focus: true, when }));
+      await expectAnnounced(page, "enter an email address", { action: send(page) });
+    });
+
+    test(`an error shown ${how} without the focus move is reported`, async ({ page }) => {
+      await page.setContent(form({ focus: false, when }));
+      const error = await expectAnnounced(page, "enter an email address", { action: send(page) }).catch((e) => e);
+      expect(error).toBeInstanceOf(JustifiedFinding);
+    });
+  }
+
+  test("a pressed button that changes its own text is not a focus move", async ({ page }) => {
+    await page.setContent(`<button onclick="this.textContent = 'Saved to drafts'">Save draft</button>`);
+    const error = await expectAnnounced(page, "Saved to drafts", {
+      action: () => page.getByRole("button", { name: "Save draft" }).click(),
+    }).catch((e) => e);
+    expect(error).toBeInstanceOf(JustifiedFinding);
+    expect(error.ruleId).toBe("FBK-004");
   });
 
   test("the same error without the focus move is reported", async ({ page }) => {

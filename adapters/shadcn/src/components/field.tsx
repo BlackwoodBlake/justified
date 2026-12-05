@@ -122,11 +122,24 @@ export function FieldError({
   );
 }
 
-/** Gives the control the wiring. A value the control already sets is kept, as a slot would keep it. */
+/** What the control itself sets, such as its own id. */
+function ownProps(child: ReactElement) {
+  return (child.props ?? {}) as Record<string, unknown>;
+}
+
+/**
+ * Gives the control the wiring. A value the control already sets is kept, as a slot would keep it,
+ * except aria-describedby: there the control's own ids come first and the field's are added, so
+ * the error and the hint are never dropped.
+ */
 function wire(child: ReactElement, wiring: Record<string, unknown>) {
-  const own = (child.props ?? {}) as Record<string, unknown>;
+  const own = ownProps(child);
   const props: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(wiring)) props[key] = own[key] ?? value;
+  const ids = [own["aria-describedby"], wiring["aria-describedby"]]
+    .flatMap((v) => (typeof v === "string" ? v.split(/\s+/) : []))
+    .filter(Boolean);
+  props["aria-describedby"] = [...new Set(ids)].join(" ") || undefined;
   return cloneElement(child, props);
 }
 
@@ -163,7 +176,9 @@ export function Field({
   className,
 }: FieldProps) {
   const auto = useId();
-  const id = idProp ?? auto;
+  // The control's own id wins, so the label, the hint and the error all point at the id it renders with.
+  const childId = ownProps(children).id;
+  const id = (typeof childId === "string" && childId ? childId : undefined) ?? idProp ?? auto;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
 
