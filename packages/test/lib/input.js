@@ -2,7 +2,7 @@
  * input.js: expectNoContextChangeOnInput (FRM-012a).
  *
  * Focuses the control, changes its value from the keyboard and checks that
- * nothing changed the context: no other address, no new window, no form
+ * nothing changed the context: no other address, no page loaded again, no new window, no form
  * sent, no dialog that took focus, the control still in the page (the view
  * around it was not replaced) and focus still on it.
  *
@@ -107,6 +107,9 @@ export async function expectNoContextChangeOnInput(control, options = {}) {
   let what = null;
   if (popup) what = "opened a new window";
   else if (page.url() !== address) what = `opened another page (${page.url()})`;
+  // The mark set before the change is gone, so the page was loaded again at the same
+  // address. A page that is still loading cannot be read, which says the same.
+  else if (await page.evaluate(() => !globalThis.__justifiedTestInput).catch(() => true)) what = "loaded the page again";
   else {
     await install(page);
     what = await el.evaluate((c, selector) => {

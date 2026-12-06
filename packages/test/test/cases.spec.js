@@ -6,7 +6,13 @@
  */
 import { expect, test } from "@playwright/test";
 
-import { expectAnnounced, expectFocusAfterRemoval, JustifiedFinding, JustifiedUsageError } from "../index.js";
+import {
+  expectAnnounced,
+  expectFocusAfterRemoval,
+  expectNoContextChangeOnInput,
+  JustifiedFinding,
+  JustifiedUsageError,
+} from "../index.js";
 
 /** A form whose error sits in the field's description, shown after a press on Send. */
 const form = (/** @type {{ focus: boolean, when?: "later" | "at once" | "microtask" }} */ { focus, when = "later" }) => `
@@ -125,5 +131,27 @@ test.describe("KBD-004 expectFocusAfterRemoval", () => {
     await page.goto("/iframe.html");
     await page.setContent(`<button onclick="this.remove(); history.pushState(null, '', '/elsewhere')">Clear filters</button>`);
     await expectFocusAfterRemoval(clear(page));
+  });
+});
+
+test.describe("FRM-012a expectNoContextChangeOnInput", () => {
+  const sort = (/** @type {string} */ onchange) => `
+    <label for="sort">Sort by</label>
+    <select id="sort" onchange="${onchange}"><option>Newest</option><option>Oldest</option></select>
+    <ul id="list"><li>Rye bread</li></ul>`;
+
+  test("a change that loads the page again at the same address is reported", async ({ page }) => {
+    await page.goto("/iframe.html");
+    await page.setContent(sort("location.reload()"));
+    const error = await expectNoContextChangeOnInput(page.getByLabel("Sort by")).catch((e) => e);
+    expect(error).toBeInstanceOf(JustifiedFinding);
+    expect(error.ruleId).toBe("FRM-012a");
+    expect(error.message).toContain("loaded the page again");
+  });
+
+  test("a change in place passes", async ({ page }) => {
+    await page.goto("/iframe.html");
+    await page.setContent(sort("document.getElementById('list').append(document.createElement('li'))"));
+    await expectNoContextChangeOnInput(page.getByLabel("Sort by"));
   });
 });

@@ -5,7 +5,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { scanFile } from "../check-public.ts";
+import { emptyEntries, scanFile } from "../check-public.ts";
 
 /** A Swedish sentence with none of the three extra letters, split mid-word so no line here reads as Swedish. */
 const SWEDISH = ["Det", "ta ar in", "te kl", "art o", "ch sk", "a fixas"].join("");
@@ -13,9 +13,9 @@ const TILDE = "~" + "/";
 
 const scan = (text: string | Buffer, file = "notes.md", allowed: string[] = []) =>
   scanFile(file, Buffer.isBuffer(text) ? text : Buffer.from(text), new Set(allowed));
-const caught = (text: string, what: RegExp, file?: string) => {
+const caught = (text: string | Buffer, what: RegExp, file?: string) => {
   const problems = scan(text, file);
-  assert.ok(problems.some((p) => what.test(p)), `expected ${what} for ${JSON.stringify(text)}, got ${JSON.stringify(problems)}`);
+  assert.ok(problems.some((p) => what.test(p)), `expected ${what} for ${JSON.stringify(String(text))}, got ${JSON.stringify(problems)}`);
 };
 const clean = (text: string, file?: string) => assert.deepEqual(scan(text, file), []);
 
@@ -86,6 +86,21 @@ describe("check-public", () => {
       assert.deepEqual(scan(line, "notes.md", [`notes.md: ${TILDE}notes/plan.md`]), []);
       assert.notDeepEqual(scan(line, "other.md", [`notes.md: ${TILDE}notes/plan.md`]), []);
     });
+  });
+
+  it("allows nothing for an entry without text", () => {
+    const line = `Notes are in ${TILDE}notes/plan.md.`;
+    for (const entry of ["notes.md", "notes.md: ", "notes.md:"]) {
+      assert.notDeepEqual(scan(line, "notes.md", [entry]), [], entry);
+      assert.deepEqual(emptyEntries(new Set([entry])), [entry]);
+    }
+    assert.deepEqual(emptyEntries(new Set([`notes.md: ${TILDE}notes/plan.md`])), []);
+  });
+
+  it("checks the text of a file that holds a NUL byte", () => {
+    const text = Buffer.concat([Buffer.from("data\0\n"), Buffer.from(`Notes are in ${TILDE}notes/plan.md.\n`)]);
+    caught(text, /absolute path/, "notes.md");
+    caught(Buffer.from(`${TILDE}no\0tes/plan.md`), /absolute path/, "notes.md");
   });
 
   it("still fails a file from a folder that is never committed", () => {

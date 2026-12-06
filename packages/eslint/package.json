@@ -1,6 +1,6 @@
 {
   "name": "@blackwoodblake/justified-eslint",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "ESLint rules for shadcn and React apps that flag code that may break the behaviour rules of Justified by Blackwood & Blake.",
   "keywords": [
     "eslint",
