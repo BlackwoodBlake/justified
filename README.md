@@ -59,6 +59,8 @@ is provided as is, without warranty, under its licences.
 
 Justified is open source, but it does not accept pull requests. Issues are welcome, especially objections to a verdict. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+To report a security problem, see [SECURITY.md](SECURITY.md).
+
 ## What is in the repository
 
 | Path | What it is |
