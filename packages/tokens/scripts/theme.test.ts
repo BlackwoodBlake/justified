@@ -530,3 +530,16 @@ test("a pasted theme the generator cannot build is turned down, not accepted", (
   assert.ok(fine.ok);
   if (fine.ok) assert.doesNotThrow(() => generateTheme(fine.input));
 });
+
+test("every radius step is a multiple of --radius, so a radius of 0 is square at every step", () => {
+  const css = readFileSync(fileURLToPath(new URL("../theme.css", import.meta.url)), "utf8");
+  const steps = [...css.matchAll(/--radius-(\w+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]);
+  assert.deepEqual(steps.map(([name]) => name), ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"]);
+  const px = steps.map(([name, value]) => {
+    const factor = value === "var(--radius)" ? "1" : value.match(/^calc\(var\(--radius\) \* ([\d.]+)\)$/)?.[1];
+    assert.ok(factor, `--radius-${name} is ${value}, not a multiple of --radius`);
+    return Number(factor) * 8;
+  });
+  // At the default 0.5rem: the same steps as before the scale was made of multiples.
+  assert.deepEqual(px, [2, 4, 6, 8, 12, 16, 24, 32]);
+});

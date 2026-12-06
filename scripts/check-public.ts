@@ -125,14 +125,17 @@ export function scanFile(file: string, content: Buffer, allowed: Set<string> = n
     problems.push(`${file}: named as a binary file but does not hold one; its text is checked below`);
   }
 
-  const text = content.toString("utf8");
-  if (!binary && text.includes("\0")) return problems;
+  // A NUL byte does not make a file binary: only the types above are skipped, and only
+  // when they hold what their name says. The text around the byte is still checked.
+  const text = content.toString("utf8").replaceAll("\0", " ");
 
   text.split("\n").forEach((line, i) => {
     const where = `${file}:${i + 1}`;
     const isAllowed = [...allowed].some((entry) => {
       const [path, ...rest] = entry.split(": ");
-      return path === file && line.includes(rest.join(": "));
+      const allowedText = rest.join(": ").trim();
+      // An entry without text would match every line of the file, so it allows nothing.
+      return path === file && allowedText !== "" && line.includes(allowedText);
     });
     if (isAllowed) return;
 
@@ -149,8 +152,23 @@ export function scanFile(file: string, content: Buffer, allowed: Set<string> = n
   return problems;
 }
 
+/** Allow entries that name no text, which would otherwise read as "allow the whole file". */
+export function emptyEntries(allowed: Set<string>): string[] {
+  return [...allowed].filter((entry) => {
+    const [, ...rest] = entry.split(": ");
+    return rest.join(": ").trim() === "";
+  });
+}
+
 function main() {
   const allowed = allowList();
+  const empty = emptyEntries(allowed);
+  if (empty.length) {
+    console.error("check-public: these entries in scripts/public-allow.txt name no text to allow:\n");
+    for (const e of empty) console.error(`  ${e}`);
+    console.error("\nWrite each as `path/to/file.md: exact text on the line`.");
+    process.exit(2);
+  }
   const problems: string[] = [];
   for (const file of trackedFiles()) {
     if (NEVER_TRACKED.some((p) => p.test(file))) {

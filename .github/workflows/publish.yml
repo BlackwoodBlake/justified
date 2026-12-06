@@ -44,13 +44,19 @@ jobs:
       - run: npm install --global "npm@$NPM_VERSION"
         env:
           NPM_VERSION: 11.21.2
-      - run: npm ci
+      # No install scripts: nothing the checks or the build need runs one, and a
+      # dependency's script would run in the job that can stage a version.
+      - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
       - run: npm run build
       - name: Stage versions that are not on npm yet
         run: |
           set -euo pipefail
+          # A package that cannot be staged, such as one whose version is already
+          # staged and waits for approval, does not stop the ones after it. The job
+          # still fails at the end and names what was left.
+          failed=""
           for dir in packages/tokens packages/patterns packages/eslint packages/test adapters/agents; do
             name=$(node -p "require('./$dir/package.json').name")
             version=$(node -p "require('./$dir/package.json').version")
@@ -60,10 +66,17 @@ jobs:
               echo "$name@$version is already on npm, skipped."
             elif grep -q "E404" <<<"$err"; then
               echo "Staging $name@$version"
-              (cd "$dir" && npm stage publish --access public)
+              if ! (cd "$dir" && npm stage publish --access public); then
+                echo "::error::Could not stage $name@$version"
+                failed="$failed $name@$version"
+              fi
             else
               echo "Could not ask npm whether $name@$version exists:" >&2
               echo "$err" >&2
               exit 1
             fi
           done
+          if [ -n "$failed" ]; then
+            echo "Not staged:$failed" >&2
+            exit 1
+          fi

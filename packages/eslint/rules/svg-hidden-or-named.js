@@ -62,6 +62,16 @@ function staticClass(opening) {
   return typeof value === "string" ? value : undefined;
 }
 
+/**
+ * Whether a class string holds `hidden`, bare or behind variants such as
+ * `md:hidden`. Read word by word: one pattern over the whole string takes
+ * exponential time on a long run of colons.
+ * @param {string} classes
+ */
+function hasHiddenClass(classes) {
+  return classes.split(/\s+/).some((c) => c === "hidden" || (c.length > 7 && c.endsWith(":hidden")));
+}
+
 /** Whether a `style` object literal sets `display: "none"`. @param {any} opening */
 function displayNone(opening) {
   const style = getAttribute(opening, "style");
@@ -121,7 +131,7 @@ export default defineRule({
         const role = attributeValue(getAttribute(node, "role"));
         if (typeof role === "string" && HIDDEN_ROLES.has(role)) return;
         if (getAttribute(node, "aria-label") || getAttribute(node, "aria-labelledby")) return;
-        if (/(^|\s)(\S+:)*hidden(\s|$)/.test(staticClass(node) ?? "") || displayNone(node)) return;
+        if (hasHiddenClass(staticClass(node) ?? "") || displayNone(node)) return;
         const element = node.parent;
         if (childrenNameOrHide(element)) return;
         if (hasCoveringAncestor(element) || notRenderedHere(element, context.sourceCode)) return;

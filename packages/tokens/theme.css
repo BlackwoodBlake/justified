@@ -67,10 +67,17 @@
   --container-page: var(--layout-max-width);
   --container-measure: var(--layout-measure);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /* Every step is a multiple of --radius, so a radius of 0 gives square
+     corners at every step. At the default 0.5rem the steps are 2, 4, 6, 8,
+     12, 16, 24 and 32px. */
+  --radius-xs: calc(var(--radius) * 0.25);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 4);
 
   /* Shadows by role: controls, cards, popovers and dialogs, as in shadcn. */
   --shadow-xs: var(--elevation-xs);

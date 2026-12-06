@@ -33,6 +33,8 @@ run("svg-hidden-or-named", rule, {
     `export const D = () => <span aria-hidden="true"><svg viewBox="0 0 24 24">${path}</svg></span>;`,
     // A hidden class at any width: the shown copy is usually another element, so stay quiet.
     `export const D = () => <svg className="hidden md:block" viewBox="0 0 24 24">${path}</svg>;`,
+    `export const D = () => <svg className="size-4 md:hidden" viewBox="0 0 24 24">${path}</svg>;`,
+    `export const D = () => <svg className="size-4 dark:md:hidden" viewBox="0 0 24 24">${path}</svg>;`,
     `export const D = () => <svg className="hidden"><defs><linearGradient id="g" /></defs></svg>;`,
     `export const D = () => <svg style={{ display: "none" }}><symbol id="tick" viewBox="0 0 24 24">${path}</symbol></svg>;`,
     `export const Sprite = () => <svg width="0" height="0"><defs><clipPath id="c"><rect width="1" height="1" /></clipPath></defs></svg>;`,
@@ -84,6 +86,16 @@ run("svg-hidden-or-named", rule, {
     },
     {
       code: `export const Tick = () => <svg viewBox="0 0 24 24" className="size-4">${path}</svg>;`,
+      errors: [{ messageId: "unnamed" }],
+    },
+    {
+      // A class that only ends in the word is not the hidden class.
+      code: `export const Tick = () => <svg viewBox="0 0 24 24" className="overflow-hidden">${path}</svg>;`,
+      errors: [{ messageId: "unnamed" }],
+    },
+    {
+      // A long run of colons is read in no time.
+      code: `export const Tick = () => <svg viewBox="0 0 24 24" className="${"a:".repeat(60)}x">${path}</svg>;`,
       errors: [{ messageId: "unnamed" }],
     },
     {
